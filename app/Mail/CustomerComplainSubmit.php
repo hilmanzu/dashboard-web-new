@@ -1,0 +1,46 @@
+<?php
+
+namespace App\Mail;
+
+use Illuminate\Bus\Queueable;
+use Illuminate\Contracts\Queue\ShouldQueue;
+use Illuminate\Mail\Mailable;
+use Illuminate\Queue\SerializesModels;
+
+class CustomerComplainSubmit extends Mailable
+{
+    use Queueable, SerializesModels;
+
+    /**
+     * array will fill by:
+     * ['client_name'] = 'PT. XXXX'
+     * ['module_link'] = 'http:://localhost/complain/{id}'
+     * ['send_to'] =  send to email address
+     */
+    protected $payload;
+
+    /**
+     * Create a new message instance.
+     *
+     * @return void
+     */
+    public function __construct($payload)
+    {
+        $this->payload = $payload;
+    }
+
+    /**
+     * Build the message.
+     *
+     * @return $this
+     */
+    public function build()
+    {
+        return $this->view('email.customer_complain.submit', [
+            'client_name' => $this->payload['client_name'],
+            'module_link' => $this->payload['module_link'],
+            'send_to' => $this->payload['send_to']
+        ])
+            ->subject('Survey Kepuasan Pelanggan');
+    }
+}

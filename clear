@@ -1,0 +1,546 @@
+[33mcommit 5f2f225125110e423e4eafcb6d91173befaa17b6[m[33m ([m[1;36mHEAD -> [m[1;32mdev_bend[m[33m)[m
+Merge: 0adb0c3 1a57e6a
+Author: ddmahhhh <89232939+Rafiarian@users.noreply.github.com>
+Date:   Wed Jan 10 16:24:27 2024 +0700
+
+    Merge branch 'main' of https://gitlab.com/Rafiarian/dashboard-webpgn into dev_bend
+
+[33mcommit 0adb0c351f4231aadd835e216823a64d77acb25d[m[33m ([m[1;31morigin/dev_bend[m[33m)[m
+Author: ddmahhhh <89232939+Rafiarian@users.noreply.github.com>
+Date:   Wed Jan 10 16:22:32 2024 +0700
+
+    feat update dashboard
+
+[33mcommit bf6055792e15069d0b9d85dfb69a67f51307b5d0[m
+Author: ddmahhhh <89232939+Rafiarian@users.noreply.github.com>
+Date:   Wed Jan 10 16:22:14 2024 +0700
+
+    feat:total and average yearly in dashboard
+
+[33mcommit 1a57e6adb6f6630896c64206a3a4db7704dd8560[m[33m ([m[1;31morigin/main[m[33m, [m[1;31morigin/HEAD[m[33m)[m
+Author: Iki Adfi <ikiadfi15@gmail.com>
+Date:   Wed Jan 10 15:20:22 2024 +0700
+
+    feat: add button isikan survey di survey kepuasan internal
+
+[33mcommit e1072ef5d13f38fa6f5c90d8319216837a33d974[m
+Merge: 055e997 a87ffe4
+Author: ddmahhhh <89232939+Rafiarian@users.noreply.github.com>
+Date:   Wed Jan 10 14:00:53 2024 +0700
+
+    Merge branch 'main' of https://gitlab.com/Rafiarian/dashboard-webpgn into dev_bend
+
+[33mcommit 055e997cbf242eae6480c4759ec73f1e388742a0[m
+Author: ddmahhhh <89232939+Rafiarian@users.noreply.github.com>
+Date:   Wed Jan 10 14:00:15 2024 +0700
+
+    update : dashboard kalkulasi lng input
+
+[33mcommit a87ffe45121df75a24612594a25788eba0b68353[m
+Author: Iki Adfi <ikiadfi15@gmail.com>
+Date:   Wed Jan 10 13:43:31 2024 +0700
+
+    feat: add delete in keluhan
+
+[33mcommit d08a0b173b67a2e575cb5ef8500320e22feb4bca[m[33m ([m[1;32mmain[m[33m)[m
+Author: ddmahhhh <89232939+Rafiarian@users.noreply.github.com>
+Date:   Wed Jan 10 11:45:32 2024 +0700
+
+    update : ui internal respons survey
+
+[33mcommit 9beca5a212f8dcf9238acb85904cdbc2c36fdc7c[m[33m ([m[1;32mdevelopment[m[33m, [m[1;32mdev-fend[m[33m)[m
+Author: ddmahhhh <89232939+Rafiarian@users.noreply.github.com>
+Date:   Wed Jan 10 09:36:59 2024 +0700
+
+    add: fitur isi tahun dan semester survey manually
+
+[33mcommit 800565105ab194e8df1c2cb119131745aeb8836e[m
+Author: Iki Adfi <ikiadfi15@gmail.com>
+Date:   Fri Jan 5 10:26:45 2024 +0700
+
+    fix: update color & layout menu
+
+[33mcommit a71e9619b516be7e8b39fc74c677bf09f61e7c37[m
+Author: ddmahhhh <89232939+Rafiarian@users.noreply.github.com>
+Date:   Fri Jan 5 15:18:29 2024 +0700
+
+    update: ux pengisian survey value start from 3
+
+[33mcommit 97d08b706ca1b2523df7d753ad2c56769e6cf824[m
+Author: Iki Adfi <ikiadfi15@gmail.com>
+Date:   Fri Jan 5 05:36:01 2024 +0700
+
+    Fix: Bug kolom pelanggan di modul survey kepuasan
+
+[33mcommit a8117e1bb8e8fc88bfefda58852d05c63299559e[m
+Author: Iki Adfi <ikiadfi15@gmail.com>
+Date:   Fri Jan 5 02:50:18 2024 +0700
+
+    feat: add favicon
+
+[33mcommit 427f8846b473d944de465507a98c83b4beec4fa4[m
+Author: Rizky Tahir <rizkytahir96@gmail.com>
+Date:   Tue Jul 25 18:39:09 2023 +0700
+
+    fix: external can't edit ship nomination on progress
+
+[33mcommit 6770a30f34f643d3f57a224eb4a9048207487985[m
+Author: Rizky Tahir <rizkytahir96@gmail.com>
+Date:   Mon Jul 10 22:31:24 2023 +0700
+
+    fix dashboard calculation
+
+[33mcommit 6f9c6a473fa91e5b23d516e550c63ce0f9a26088[m
+Author: Rizky Tahir <rizkytahir96@gmail.com>
+Date:   Mon Jul 10 16:23:56 2023 +0700
+
+    fixing dashboard , email reminder, & export
+
+[33mcommit 7ae2bb8e7c7cf34f8d6257f7b4cfec9af65e2393[m
+Author: Rizky Tahir <rizkytahir96@gmail.com>
+Date:   Mon Jul 3 11:09:59 2023 +0700
+
+    fixing T500, T501, T502, T503
+
+[33mcommit 4928542eccee3b1ff7ee4f56b4d9ba78f249be95[m
+Author: Rizky Tahir <rizkytahir96@gmail.com>
+Date:   Wed Jun 21 11:36:58 2023 +0700
+
+    fix edit survey
+
+[33mcommit 2e145d60d7e8015ec6c8f6bf43e2703c46efd835[m
+Author: VPS Staging <vpsstaging@labtek.co.id>
+Date:   Tue Apr 11 17:41:35 2023 +0000
+
+    fix laytime demurrage
+
+[33mcommit 3369d6a3b0ec9fa2bc6c1802332dd5bc072537e3[m
+Author: VPS Staging <vpsstaging@labtek.co.id>
+Date:   Tue Apr 11 17:00:24 2023 +0000
+
+    Draft: Fixing laytime demurrage
+
+[33mcommit 200271bf8d87773a8962d5c9b35b063dbcac497b[m
+Author: VPS Staging <vpsstaging@labtek.co.id>
+Date:   Mon Apr 10 07:21:11 2023 +0000
+
+    fix default order Supply & Ship
+
+[33mcommit 3779616b97c4de8a7d6326dbf7e7f4e6d927df23[m
+Author: VPS Staging <vpsstaging@labtek.co.id>
+Date:   Mon Apr 10 07:17:18 2023 +0000
+
+    fix order by ETA
+
+[33mcommit 3cb075f3f852a79cbcbef3a2e8886640b7098907[m
+Author: VPS Staging <vpsstaging@labtek.co.id>
+Date:   Sun Apr 9 20:13:51 2023 +0000
+
+    fix semester survey
+
+[33mcommit 980bae8a750614c504e3def7985c6a1eae429cd2[m
+Author: VPS Staging <vpsstaging@labtek.co.id>
+Date:   Sun Apr 9 18:11:28 2023 +0000
+
+    fixing laytime & demurrage
+
+[33mcommit c9493a09012c04d508a4e5ff44ce9819ec57fb10[m
+Author: VPS Staging <vpsstaging@labtek.co.id>
+Date:   Fri Apr 7 19:50:25 2023 +0000
+
+    fix bug sscs
+
+[33mcommit 1acd7a2709394c78ed305146b184484b3f8bb20c[m
+Author: VPS Staging <vpsstaging@labtek.co.id>
+Date:   Fri Apr 7 19:50:10 2023 +0000
+
+    fix flow delete & edit 3 modul
+
+[33mcommit f3959b484c70af59f57ecfcad68ee9551ed036ba[m
+Author: VPS Staging <vpsstaging@labtek.co.id>
+Date:   Thu Apr 6 20:29:47 2023 +0000
+
+    fixed layout management pengguna
+
+[33mcommit ea1b34e6cf685345b7634f871236304ee93cde8b[m
+Author: VPS Staging <vpsstaging@labtek.co.id>
+Date:   Thu Apr 6 20:21:59 2023 +0000
+
+    fix calculation realisasi laytime
+
+[33mcommit ea9cc49d50ff6dfcbe0884615801c0949165850f[m
+Author: VPS Staging <vpsstaging@labtek.co.id>
+Date:   Thu Apr 6 20:10:04 2023 +0000
+
+    add laytime demurrage delete
+
+[33mcommit 8f158ff4a855f573939e5ddee5b0139ad6cc3431[m
+Author: VPS Staging <vpsstaging@labtek.co.id>
+Date:   Thu Apr 6 19:40:41 2023 +0000
+
+    delete ship nomination
+
+[33mcommit f2ba97e5ea099ead33f279388b2bcb6f3999c5da[m
+Author: VPS Staging <vpsstaging@labtek.co.id>
+Date:   Thu Apr 6 19:08:11 2023 +0000
+
+    LNG Projection delete
+
+[33mcommit 2bceec1e0ae6af58eca9aa06a90f9a06252e8763[m
+Author: VPS Staging <vpsstaging@labtek.co.id>
+Date:   Thu Apr 6 18:55:48 2023 +0000
+
+    revert commit 7ab99e7d
+
+[33mcommit 606a9adadfd15d97d0bb07e59d947007fa1d9bb3[m
+Author: VPS Staging <vpsstaging@labtek.co.id>
+Date:   Thu Apr 6 18:19:24 2023 +0000
+
+    fix delete cascade
+
+[33mcommit 8bb3b95db279bf463f078b3cd287e81c30cd21df[m
+Merge: a04d861 4e185a0
+Author: VPS Staging <vpsstaging@labtek.co.id>
+Date:   Thu Apr 6 18:14:41 2023 +0000
+
+    Merge branch 'main' of gitlab.com:labtek/pgn-lng/dashboard-web
+
+[33mcommit 4e185a0dc5898b8ceb12747d14d94cd9f0b42755[m
+Merge: 7ab99e7 9c88d1b
+Author: Rizky Tahir <rizkytahir96@gmail.com>
+Date:   Fri Apr 7 01:02:40 2023 +0700
+
+    Merge branch 'main' of gitlab.com:labtek/pgn-lng/dashboard-web
+
+[33mcommit 7ab99e7ddbd5861a9d99ed6fa1d7712e946961b6[m
+Author: Rizky Tahir <rizkytahir96@gmail.com>
+Date:   Fri Apr 7 01:02:33 2023 +0700
+
+    fix db structure
+
+[33mcommit a04d861d84ffdcddc82152b887d6016b23da9716[m
+Author: VPS Staging <vpsstaging@labtek.co.id>
+Date:   Tue Apr 4 06:01:16 2023 +0000
+
+    fix bug lng nomination gabisa input ghv
+
+[33mcommit 9c88d1b37a5d1e4036d406d6d4a04394d9792061[m
+Author: VPS Staging <vpsstaging@labtek.co.id>
+Date:   Mon Apr 3 08:51:23 2023 +0000
+
+    add delete lng nomination
+
+[33mcommit 7e4374d5a76edcc5cd1b47344cad2e6193b03b83[m
+Author: VPS Staging <vpsstaging@labtek.co.id>
+Date:   Mon Apr 3 07:52:51 2023 +0000
+
+    Draft: delete lng nomination
+
+[33mcommit 2efbd4dce98a7add63353f52d9273b289058f91a[m
+Author: VPS Staging <vpsstaging@labtek.co.id>
+Date:   Sun Apr 2 18:22:22 2023 +0000
+
+    fix report dashboard main page
+
+[33mcommit d89804cc7a454c0a6cdfdd11c7a4af4a0b088242[m
+Author: VPS Staging <vpsstaging@labtek.co.id>
+Date:   Sun Apr 2 17:55:21 2023 +0000
+
+    fix placeholder ship nomination
+
+[33mcommit e9005094e19b25f0c2c49969f81e9a5bdd274a29[m
+Author: VPS Staging <vpsstaging@labtek.co.id>
+Date:   Sun Apr 2 17:55:07 2023 +0000
+
+    fix dashboard main page
+
+[33mcommit cf06ad8ab53cd85e887cbe44a9c14e6631ff90ef[m
+Author: VPS Staging <vpsstaging@labtek.co.id>
+Date:   Sun Apr 2 15:24:36 2023 +0000
+
+    fixing issue ticket
+
+[33mcommit ba27737d3cc12ec244c5ee9c2e3d300ad7fb2f97[m
+Author: VPS Staging <vpsstaging@labtek.co.id>
+Date:   Sat Apr 1 20:18:04 2023 +0000
+
+    fix dashboard main page dynamic cards
+
+[33mcommit ecc28bb1335d74623b0e4f3d18ce6014d5183351[m
+Author: VPS Staging <vpsstaging@labtek.co.id>
+Date:   Thu Mar 30 16:23:13 2023 +0000
+
+    set default value laytime
+
+[33mcommit daf0f756291adbd63f921c50aa268c8bf59c5073[m
+Author: VPS Staging <vpsstaging@labtek.co.id>
+Date:   Thu Mar 30 16:02:06 2023 +0000
+
+    fixing lng nomination donwload & layout create user
+
+[33mcommit a34896fec553f382a66221be39d674aaee89fb04[m
+Author: VPS Staging <vpsstaging@labtek.co.id>
+Date:   Wed Mar 29 18:43:42 2023 +0000
+
+    fix flow ship nomination to laytime
+
+[33mcommit 6458e473891b76c4a728039a8418b804d433f0c8[m
+Author: VPS Staging <vpsstaging@labtek.co.id>
+Date:   Wed Mar 29 18:34:55 2023 +0000
+
+    fix laytime, dashboard, & lng supply projection
+
+[33mcommit 7105ac7366271c9f7ca127ad121644304be1808e[m
+Author: VPS Staging <vpsstaging@labtek.co.id>
+Date:   Tue Mar 28 17:47:40 2023 +0000
+
+    fix bug terkait komersial
+
+[33mcommit d66dbe9bc591b7fd969f8ffdb392d5f68fa7185c[m
+Merge: d2323f9 ca916cd
+Author: Rizky Tahir <rizkytahir96@gmail.com>
+Date:   Tue Mar 28 17:22:37 2023 +0000
+
+    Merge branch 'fix/issue-ticket' into 'main'
+    
+    Fix/issue ticket
+    
+    See merge request labtek/pgn-lng/dashboard-web!236
+
+[33mcommit ca916cd7b0bc5177276df13484c17aa7a10d596a[m
+Merge: bb5a379 d2323f9
+Author: Rizky Tahir <rizkytahir96@gmail.com>
+Date:   Wed Mar 29 00:21:29 2023 +0700
+
+    Merge branch 'main' of gitlab.com:labtek/pgn-lng/dashboard-web into fix/issue-ticket
+
+[33mcommit bb5a37990272a8e3deaf23cb9141778f7e3c594c[m
+Author: Rizky Tahir <rizkytahir96@gmail.com>
+Date:   Wed Mar 29 00:20:44 2023 +0700
+
+    fix lng supply projection eta
+
+[33mcommit d2323f9446358f75344f0462d11b694311262147[m
+Merge: 5e2f6bd 8bbfde9
+Author: Rizky Tahir <rizkytahir96@gmail.com>
+Date:   Tue Mar 28 17:04:15 2023 +0000
+
+    Merge branch 'fix/issue-ticket' into 'main'
+    
+    fix if status direktur
+    
+    See merge request labtek/pgn-lng/dashboard-web!235
+
+[33mcommit 8bbfde9ab386f46fe956589c8504d12b815161b7[m
+Author: Rizky Tahir <rizkytahir96@gmail.com>
+Date:   Wed Mar 29 00:03:46 2023 +0700
+
+    fix if status direktur
+
+[33mcommit 5e2f6bd6ee9888414194e792fdc928f17e905e3d[m
+Merge: 307cd1a 009c1c5
+Author: Rizky Tahir <rizkytahir96@gmail.com>
+Date:   Tue Mar 28 15:50:21 2023 +0000
+
+    Merge branch 'fix/issue-ticket' into 'main'
+    
+    fixing count keluhan
+    
+    See merge request labtek/pgn-lng/dashboard-web!234
+
+[33mcommit 009c1c588e01fa5c1957ef334e5e3c0580550ff3[m
+Author: Rizky Tahir <rizkytahir96@gmail.com>
+Date:   Tue Mar 28 22:49:46 2023 +0700
+
+    fixing count keluhan
+
+[33mcommit 307cd1a1a2e8619c666e016aa5959f32366cfe23[m
+Merge: f7d1fcf bd28285
+Author: Rizky Tahir <rizkytahir96@gmail.com>
+Date:   Tue Mar 28 15:43:23 2023 +0000
+
+    Merge branch 'fix/issue-ticket' into 'main'
+    
+    Fix/issue ticket
+    
+    See merge request labtek/pgn-lng/dashboard-web!233
+
+[33mcommit bd282850cd79a1c65c7792c23bd1407e9707b65e[m
+Author: Rizky Tahir <rizkytahir96@gmail.com>
+Date:   Tue Mar 28 22:42:43 2023 +0700
+
+    change id divisi komersial di keluhan
+
+[33mcommit a1b99472d408ab054cad556b0a8c0d9053c23f2a[m
+Author: Rizky Tahir <rizkytahir96@gmail.com>
+Date:   Tue Mar 28 22:42:27 2023 +0700
+
+    add divisi K3PL
+
+[33mcommit f7d1fcf0554337797ebf6bbe65a0e6920e43ae06[m
+Merge: d33a22c eb19cb8
+Author: Rizky Tahir <rizkytahir96@gmail.com>
+Date:   Tue Mar 28 14:57:08 2023 +0000
+
+    Merge branch 'fix/issue-ticket' into 'main'
+    
+    Fix/issue ticket
+    
+    See merge request labtek/pgn-lng/dashboard-web!232
+
+[33mcommit eb19cb82daef6819531bcb01d11e2a0972f7993b[m
+Author: Rizky Tahir <rizkytahir96@gmail.com>
+Date:   Tue Mar 28 21:51:47 2023 +0700
+
+    fixing typo duties
+
+[33mcommit 91eb1a96a3159ee83e40052abb921846440b24ae[m
+Author: Rizky Tahir <rizkytahir96@gmail.com>
+Date:   Tue Mar 28 21:51:38 2023 +0700
+
+    fixing keluhan
+
+[33mcommit 0fed268871d4dc893c5508c2433e83511d168e19[m
+Author: Rizky Tahir <rizkytahir96@gmail.com>
+Date:   Tue Mar 28 21:51:29 2023 +0700
+
+    fixing condition direktur
+
+[33mcommit 7687256738c75a07b170cc3593b5cd751b8d9250[m
+Author: Rizky Tahir <rizkytahir96@gmail.com>
+Date:   Tue Mar 28 21:20:44 2023 +0700
+
+    fix aside
+
+[33mcommit d33a22ca402430d3aaba311bc9197f10d033309c[m
+Merge: 6d95bbc 4001ca1
+Author: Rizky Tahir <rizkytahir96@gmail.com>
+Date:   Sun Mar 26 19:24:49 2023 +0000
+
+    Merge branch 'fixing/user-management' into 'main'
+    
+    fix layout & data user management
+    
+    See merge request labtek/pgn-lng/dashboard-web!231
+
+[33mcommit 4001ca1e1ff95b191658b41f17eb34d3c1d4f5ee[m
+Author: Rizky Tahir <rizkytahir96@gmail.com>
+Date:   Mon Mar 27 02:24:20 2023 +0700
+
+    fix layout & data user management
+
+[33mcommit 6d95bbca70306f723c6c17da149da74fc60173b4[m
+Merge: 7a47fc4 0149df6
+Author: Rizky Tahir <rizkytahir96@gmail.com>
+Date:   Sun Mar 26 17:54:48 2023 +0000
+
+    Merge branch 'fixing/flow-keluhan' into 'main'
+    
+    update status keluhan
+    
+    See merge request labtek/pgn-lng/dashboard-web!230
+
+[33mcommit 0149df6fec5611fe78ac5cb6add3de16abd64266[m
+Author: Rizky Tahir <rizkytahir96@gmail.com>
+Date:   Mon Mar 27 00:52:14 2023 +0700
+
+    update status keluhan
+
+[33mcommit 7a47fc41363ce1faa3ac2b42b2dc13420802d70e[m
+Merge: 4c983ff e5189c0
+Author: Rizky Tahir <rizkytahir96@gmail.com>
+Date:   Sun Mar 26 17:39:48 2023 +0000
+
+    Merge branch 'fixing/flow-keluhan' into 'main'
+    
+    fix layout download & dokumen keluhan
+    
+    See merge request labtek/pgn-lng/dashboard-web!229
+
+[33mcommit e5189c0a71fd31f4d9280cc66428fcf5889feb19[m
+Author: Rizky Tahir <rizkytahir96@gmail.com>
+Date:   Mon Mar 27 00:39:20 2023 +0700
+
+    fix layout download & dokumen keluhan
+
+[33mcommit 4c983ffd300397c0d3f9f5e469509aa10d061a39[m
+Merge: 396a39e 748a2d4
+Author: Rizky Tahir <rizkytahir96@gmail.com>
+Date:   Sun Mar 26 17:27:08 2023 +0000
+
+    Merge branch 'fixing/flow-keluhan' into 'main'
+    
+    fix detail page
+    
+    See merge request labtek/pgn-lng/dashboard-web!228
+
+[33mcommit 748a2d4dad55c9bd2dbbb4344a2dfe617ec737d8[m
+Author: Rizky Tahir <rizkytahir96@gmail.com>
+Date:   Mon Mar 27 00:26:40 2023 +0700
+
+    fix detail page
+
+[33mcommit 396a39e75f5afdae3b37439695bab98b314ed5d1[m
+Merge: 87f2594 5fdcc81
+Author: Rizky Tahir <rizkytahir96@gmail.com>
+Date:   Sun Mar 26 16:35:11 2023 +0000
+
+    Merge branch 'fixing/flow-keluhan' into 'main'
+    
+    fix flow revisi keluhan
+    
+    See merge request labtek/pgn-lng/dashboard-web!227
+
+[33mcommit 5fdcc818dfada5e7a2aec5a07f9623d4cd79c6ac[m
+Author: Rizky Tahir <rizkytahir96@gmail.com>
+Date:   Sun Mar 26 23:30:30 2023 +0700
+
+    fix flow revisi keluhan
+
+[33mcommit 87f2594710c5d6f0eedfb6de812aa0b21b86b6c2[m
+Author: VPS Staging <vpsstaging@labtek.co.id>
+Date:   Mon Feb 27 03:07:56 2023 +0000
+
+    fix bug ship nomination
+
+[33mcommit 1867cd416499de97b44e822b8bb58b5146a22a00[m
+Author: VPS Staging <vpsstaging@labtek.co.id>
+Date:   Tue Feb 14 07:24:54 2023 +0000
+
+    fixing UAT 14 feb
+
+[33mcommit 277a2c8e05d678b265efaa459b5841ed2f0faf2c[m
+Author: VPS Staging <vpsstaging@labtek.co.id>
+Date:   Mon Feb 13 19:05:28 2023 +0000
+
+    fix tandatangan keluhan
+
+[33mcommit cd94f19e6ab8d6c4c3f7abc3596e2754dad30d14[m
+Author: VPS Staging <vpsstaging@labtek.co.id>
+Date:   Mon Feb 13 19:05:20 2023 +0000
+
+    fix button db operation
+
+[33mcommit 8a8e690cb05a0f2da33b148dddfd73012bebe273[m
+Author: VPS Staging <vpsstaging@labtek.co.id>
+Date:   Mon Feb 13 18:50:30 2023 +0000
+
+    fix nominasi
+
+[33mcommit 6c94791a7d7eb94d4f2502d5d92a1cecc2172f0e[m
+Author: VPS Staging <vpsstaging@labtek.co.id>
+Date:   Mon Feb 13 18:32:56 2023 +0000
+
+    fix export BOG Warranty
+
+[33mcommit 0656e5ff1ee7a105126cfad673db1fdb1d3d346d[m
+Author: VPS Staging <vpsstaging@labtek.co.id>
+Date:   Mon Feb 13 17:39:20 2023 +0000
+
+    fix lng nomination
+
+[33mcommit ba4904f0dcbb0b0ef169bbd3a94939f6b20be65a[m
+Author: VPS Staging <vpsstaging@labtek.co.id>
+Date:   Mon Feb 13 09:07:01 2023 +0000
+
+    fix lng nomination mail flow

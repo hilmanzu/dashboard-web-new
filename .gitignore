@@ -1,0 +1,36 @@
+/node_modules
+/public/build
+/public/hot
+/public/storage
+/storage/*.key
+/vendor
+.env
+.env.backup
+.env.testing
+.phpunit.result.cache
+docker-compose.override.yml
+Homestead.json
+Homestead.yaml
+npm-debug.log
+yarn-error.log
+/.idea
+/.vscode
+/.fleet
+.DS_Store
+*.sw*
+
+# Custom Ignore
+# docker-compose.yml
+# Dockerfile
+# Makefile
+# /nginx
+# docker-compose.yaml
+/db_data
+/storage/*
+!/storage/app/public/
+!/storage/framework/cache/data/
+!/storage/framework/sessions/
+!/storage/framework/testing/
+!/storage/framework/views/
+!/storage/logs/
+

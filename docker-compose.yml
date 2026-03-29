@@ -1,0 +1,68 @@
+version: "3.7"
+services:
+    app:
+        build:
+            args:
+                user: pgnlng-docker
+                uid: 1000
+            context: ./
+            dockerfile: Dockerfile
+        image: labtek-dashboard-pgnlng
+        restart: unless-stopped
+        working_dir: /var/www/
+        volumes:
+            - ./:/var/www
+        networks:
+            - labtek
+    nginx:
+        image: nginx:alpine
+        restart: unless-stopped
+        ports:
+            - 80:80
+        volumes:
+            - ./:/var/www
+            - ./nginx/conf.d:/etc/nginx/conf.d/
+        networks:
+            - labtek
+    mysql:
+        image: mysql:5.7
+        restart: unless-stopped
+        ports:
+            - 3306:3306
+        environment:
+            MYSQL_DATABASE: pgnlng
+            MYSQL_ROOT_PASSWORD: secret
+            MYSQL_PASSWORD: pgnlng
+            MYSQL_USER: pgnlng
+        volumes:
+            - ./db_data:/var/lib/mysql
+        networks:
+            - labtek
+    phpmyadmin:
+        image: phpmyadmin/phpmyadmin:latest
+        restart: always
+        ports:
+            - 8080:80
+        environment:
+            PMA_HOST: host.docker.internal
+            PMA_ARBITRARY: 1
+            PMA_USER: root
+            PMA_PASSWORD: secret
+            UPLOAD_LIMIT: 300M
+            PHP_UPLOAD_MAX_FILESIZE: 300M
+            PHP_POST_MAX_SIZE: 300M
+        networks:
+            - labtek
+        depends_on:
+            - mysql
+    mailhog:
+        image: mailhog/mailhog
+        ports:
+            - 8025:8025
+            - 1025:1025
+        networks:
+            - labtek
+
+networks:
+    labtek:
+        driver: bridge
