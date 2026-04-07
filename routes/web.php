@@ -80,7 +80,7 @@ Route::group(['namespace' => 'App\Http\Controllers'], function () {
       /**
        * Home Routes
        */
-      Route::get('/', 'LoginController@show')->name('login.show');
+      Route::get('/', 'LoginController@show')->name('home.index');
 
       // Route::get('/phpinfo', function () {
       //   phpinfo();
@@ -137,7 +137,7 @@ Route::group(['namespace' => 'App\Http\Controllers'], function () {
       Route::post('/dashboard/energy-chart', [DashboardController::class, 'get_energy_chart'])->name('dashboard.energy_chart');
       Route::post('/dashboard/lng-supply-chart', [DashboardController::class, 'get_lng_projection_chart'])->name('dashboard.lng_supply_chart');
       Route::post('/dashboard/update-year', [DashboardController::class, 'updateYear'])->name('dashboard.updateYear');
-      Route::post('/dashboard/', [DashboardController::class, 'get_sts_chart'])->name('dashboard.get_sts_chart');
+      Route::post('/dashboard/', [DashboardController::class, 'get_sts_chart'])->name('dashboard.get_sts_chart_root');
       Route::post('/dashboard/sts-chart', [DashboardController::class, 'get_sts_chart'])->name('dashboard.get_sts_chart');
       Route::get('/dashboard/energy-delivery', [DashboardController::class, 'get_energy_delivery'])->name('dashboard.energy_delivery');
       Route::get('/dashboard/keluhan_pelanggan', [DashboardController::class, 'get_keluhan_data'])->name('dashboard.keluhan_pelanggan');
@@ -212,7 +212,7 @@ Route::group(['namespace' => 'App\Http\Controllers'], function () {
           Route::get('/create-actual-time/{id}', [LaytimeDemurrageController::class, 'createActualTime'])->name('laytimeDemurrage.createActualTime');
           Route::post('/storeActualTime', [LaytimeDemurrageController::class, 'storeActualTime'])->name('laytimeDemurrage.storeActualTime');
           Route::get('/{id}', [LaytimeDemurrageController::class, 'show'])->name('laytimeDemurrage.show');
-          Route::get('/show/{id}', [LaytimeDemurrageController::class, 'show'])->name('laytimeDemurrage.show');
+          Route::get('/show/{id}', [LaytimeDemurrageController::class, 'show'])->name('laytimeDemurrage.show_alias');
           Route::get('/edit/{id}', [LaytimeDemurrageController::class, 'edit'])->name('laytimeDemurrage.edit');
           Route::put('/update/{id}', [LaytimeDemurrageController::class, 'update'])->name('laytimeDemurrage.update');
           Route::get('/edit/sts/{id}', [LaytimeDemurrageController::class, 'editSts'])->name('laytimeDemurrage.editSts');
@@ -254,7 +254,7 @@ Route::group(['namespace' => 'App\Http\Controllers'], function () {
       Route::prefix('ship-nomination')->group(
         function () {
           Route::get('/', [ShipNominationController::class, 'index'])->name('shipNomination.index');
-          Route::post('/', [ShipNominationController::class, 'index'])->name('shipNomination.index');
+          Route::post('/', [ShipNominationController::class, 'index'])->name('shipNomination.index_post');
           Route::get('/export', [ShipNominationController::class, 'export'])->name('shipNomination.export');
           Route::get('/create', [ShipNominationController::class, 'create'])->name('shipNomination.create');
           Route::post('/store', [ShipNominationController::class, 'store'])->name('shipNomination.store');
@@ -337,10 +337,10 @@ Route::group(['namespace' => 'App\Http\Controllers'], function () {
           Route::get('/response/export-answered-list', [SurveyController::class, 'exportResponseAnsweredList'])->name('survey.exportResponseAnsweredList');
           Route::get('/response/delete-survey/{surveyResponseId}', [SurveyController::class, 'deleteSurveyResponse'])->name('survey.deleteSurveyResponse');
           //update for insert year and semester (update for internal user to add)
-          Route::get('/response-answer/{surveyId}', [SurveyController::class, 'internalresponseAnswer'])->name('survey.responseAnswer');
-          Route::get('/test-response-answer/{surveyId}', [SurveyController::class, 'performResponseAnswer'])->name('survey.testResponseAnswer');
-          Route::post('/response/{surveyId}', [SurveyController::class, 'performResponseAnswer'])->name('survey.performResponseAnswer');
-          Route::get('/response', [SurveyController::class, 'unifiedSurveyIndex'])->name('survey.responseIndex');
+          Route::get('/response-answer/{surveyId}', [SurveyController::class, 'internalresponseAnswer'])->name('survey.internalResponseAnswer');
+          Route::get('/test-response-answer/{surveyId}', [SurveyController::class, 'performResponseAnswer'])->name('survey.internalTestResponseAnswer');
+          Route::post('/response/{surveyId}', [SurveyController::class, 'performResponseAnswer'])->name('survey.internalPerformResponseAnswer');
+          Route::get('/response', [SurveyController::class, 'unifiedSurveyIndex'])->name('survey.unifiedResponseIndex');
         }
       );
 
@@ -351,7 +351,7 @@ Route::group(['namespace' => 'App\Http\Controllers'], function () {
           Route::get('/create', [AdministrationContractController::class, 'create'])->name('administration.create');
           Route::get('/{id}', [AdministrationContractController::class, 'show'])->name('administration.show');
           Route::post('/store', [AdministrationContractController::class, 'store'])->name('administration.store');
-          Route::post('/update/{id}', [AdministrationContractController::class, 'update'])->name('administration.update');
+          Route::post('/update/{id}', [AdministrationContractController::class, 'update'])->name('administration.updatePost');
           Route::get('/edit/{id}', [AdministrationContractController::class, 'edit'])->name('administration.edit');
           Route::put('/update/{id}', [AdministrationContractController::class, 'update'])->name('administration.update');
           Route::post('/delete/{id}', [AdministrationContractController::class, 'delete'])->name('administration.delete');
@@ -409,12 +409,12 @@ Route::group(['namespace' => 'App\Http\Controllers'], function () {
         function () {
           Route::get('/', [KeluhanController::class, 'index'])->name('keluhan.index');
           Route::get('/edit-form/{type}', [KeluhanController::class, 'edit_form'])->name('keluhan.edit_form');
-          Route::post('/edit-form/{type}', [KeluhanController::class, 'edit_form'])->name('keluhan.edit_form');
+          Route::post('/edit-form/{type}', [KeluhanController::class, 'edit_form'])->name('keluhan.edit_form_post');
           Route::get('/create', [KeluhanController::class, 'create'])->name('keluhan.create');
-          Route::post('/create', [KeluhanController::class, 'store'])->name('keluhan.create');
+          Route::post('/create', [KeluhanController::class, 'store'])->name('keluhan.create_post');
           Route::post('/tangani-keluhan/{id}', [KeluhanController::class, 'tangani_keluhan'])->name('keluhan.tangani_keluhan');
           Route::post('/revisi-keluhan/{id}', [KeluhanController::class, 'set_revisi_keluhan'])->name('keluhan.set_revisi_keluhan');
-          Route::post('/delete/{id}', [KeluhanController::class, 'delete'])->name('keluhan.delete');
+          Route::post('/delete/{id}', [KeluhanController::class, 'delete'])->name('keluhan.delete_post');
           Route::get('/download/{id}', [KeluhanController::class, 'download'])->name('keluhan.download');
           Route::delete('/delete/{id}', [KeluhanController::class, 'delete'])->name('keluhan.delete');
           Route::get('/{id}', [KeluhanController::class, 'detail'])->name('keluhan.detail');
@@ -476,7 +476,7 @@ Route::group(['namespace' => 'App\Http\Controllers'], function () {
           Route::get('/', [MaterialMenuController::class, 'index'])->name('materialmenu.index');
           Route::post('/import', [MaterialMenuController::class, 'import'])->name('materialmenu.import');
           Route::post('/store', [MaterialMenuController::class, 'store'])->name('materialmenu.store');
-          Route::post('/delete/{id}', [MaterialMenuController::class, 'delete'])->name('materialmenu.delete');
+          Route::post('/delete/{id}', [MaterialMenuController::class, 'delete'])->name('materialmenu.delete_post');
           Route::delete('/delete/{id}', [MaterialMenuController::class, 'delete'])->name('materialmenu.delete');
           Route::get('edit/{id}', [MaterialMenuController::class, 'edit'])->name('materialmenu.edit');
           Route::post('/{Id}/edit', [MaterialMenuController::class, 'performEdit'])->name('materialmenu.performEdit');
