@@ -29,7 +29,7 @@ class AppServiceProvider extends ServiceProvider
         Carbon::setLocale('id');
         date_default_timezone_set('Asia/Jakarta');
 
-        if(env('APP_ENV') != 'local') {
+        if(config('app.env') !== 'local') {
             URL::forceScheme('https');
         }
 

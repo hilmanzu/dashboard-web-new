@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html class="light-style layout-navbar-fixed layout-menu-fixed">
+<html class="light-style layout-navbar-fixed layout-menu-fixed" data-assets-path="{{ asset('') }}">
 
 <head>
   <meta charset="utf-8" />

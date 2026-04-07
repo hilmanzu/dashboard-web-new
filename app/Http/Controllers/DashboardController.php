@@ -1059,37 +1059,37 @@ function get_bog_chart(Request $request)
       $data = array();
       $bog_daily = ProcessFSRU::select("Date", "Total_NG_Consumption", "LNG_GHV", "LNG_Density")->orderBy('Date', 'desc')->first();
 
-      $total_ng = is_null($bog_daily->Total_NG_Consumption) ? 0 : $bog_daily->Total_NG_Consumption;
-      $lng_ghv = is_null($bog_daily->LNG_GHV) ? 0 : $bog_daily->LNG_GHV;
-      $lng_density = is_null($bog_daily->LNG_Density) ? 0 : $bog_daily->LNG_Density;
-      $bog_date = $bog_daily->Date;
+      $total_ng = ($bog_daily && !is_null($bog_daily->Total_NG_Consumption)) ? $bog_daily->Total_NG_Consumption : 0;
+      $lng_ghv = ($bog_daily && !is_null($bog_daily->LNG_GHV)) ? $bog_daily->LNG_GHV : 0;
+      $lng_density = ($bog_daily && !is_null($bog_daily->LNG_Density)) ? $bog_daily->LNG_Density : 0;
+      $bog_date = $bog_daily ? $bog_daily->Date : date('Y-m-d H:i:s');
 
       if ($total_ng != 0 && $lng_ghv != 0 && $lng_density != 0) {
-        $bog_daily = (($total_ng / $lng_ghv / $lng_density) / 170000) * 100;
+        $bog_daily_val = (($total_ng / $lng_ghv / $lng_density) / 170000) * 100;
       } else {
-        $bog_daily = 0;
+        $bog_daily_val = 0;
       }
 
       $bog_count_monthly = ProcessFSRU::selectRaw("COUNT(Total_NG_Consumption) as total_ng, COUNT(LNG_GHV) as total_ghv, COUNT(LNG_Density) as total_density")->whereRaw('MONTH(Date) = MONTH(CURRENT_DATE()) AND YEAR(Date) = YEAR(CURRENT_DATE())')->first();
       $bog_monthly = ProcessFSRU::selectRaw("SUM(Total_NG_Consumption) as total_ng, SUM(LNG_GHV) as total_ghv, SUM(LNG_Density) as total_density")->whereRaw('MONTH(Date) = MONTH(CURRENT_DATE()) AND YEAR(Date) = YEAR(CURRENT_DATE())')->first();
 
-      $total_ng_monthly = is_null($bog_monthly->total_ng) ? 0 : $bog_monthly->total_ng / $bog_count_monthly->total_ng;
-      $lng_ghv_monthly = is_null($bog_monthly->total_ghv) ? 0 : $bog_monthly->total_ghv / $bog_count_monthly->total_ghv;
-      $lng_density_monthly = is_null($bog_monthly->total_density) ? 0 : $bog_monthly->total_density / $bog_count_monthly->total_density;
+      $total_ng_monthly = ($bog_monthly && $bog_count_monthly && $bog_count_monthly->total_ng > 0 && !is_null($bog_monthly->total_ng)) ? $bog_monthly->total_ng / $bog_count_monthly->total_ng : 0;
+      $lng_ghv_monthly = ($bog_monthly && $bog_count_monthly && $bog_count_monthly->total_ghv > 0 && !is_null($bog_monthly->total_ghv)) ? $bog_monthly->total_ghv / $bog_count_monthly->total_ghv : 0;
+      $lng_density_monthly = ($bog_monthly && $bog_count_monthly && $bog_count_monthly->total_density > 0 && !is_null($bog_monthly->total_density)) ? $bog_monthly->total_density / $bog_count_monthly->total_density : 0;
 
       if ($total_ng_monthly != 0 && $lng_ghv_monthly != 0 && $lng_density_monthly != 0) {
         // $bog_monthly = number_format(($total_ng_monthly / $lng_ghv_monthly / $lng_density_monthly) / 170000, 4, ',', '.');
         // $dt['y'] = number_format(($total_ng_monthly / $lng_ghv_monthly / $lng_density_monthly) / 170000, 4, '.', '');
 
-        $bog_monthly = (($total_ng_monthly / $lng_ghv_monthly / $lng_density_monthly) / 170000) * 100;
+        $bog_monthly_val = (($total_ng_monthly / $lng_ghv_monthly / $lng_density_monthly) / 170000) * 100;
       } else {
-        $bog_monthly = 0;
+        $bog_monthly_val = 0;
       }
 
 
-      $data['bog_daily'] = $bog_daily == 0 ? 0 : number_format($bog_daily, 3, ',', '.');
+      $data['bog_daily'] = $bog_daily_val == 0 ? 0 : number_format($bog_daily_val, 3, ',', '.');
       $data['bog_date'] = $bog_date;
-      $data['bog_monthly'] = $bog_monthly == 0 ? 0 : number_format($bog_monthly, 3, ',', '.');
+      $data['bog_monthly'] = $bog_monthly_val == 0 ? 0 : number_format($bog_monthly_val, 3, ',', '.');
       return response()->json($data);
     } catch (\Exception $e) {
       abort(500, 'Can\'t connect to SIMOM database');
@@ -1103,14 +1103,13 @@ function get_bog_chart(Request $request)
       DB::connection('mysql_simom')->getPdo();
 
       $data = array();
-      $data['current_year'] = ProcessORF::selectRaw("SUM(Energy_Delivery) as eg")->whereRaw('Year(Date) = Year(CURRENT_DATE())')->first()->eg;
-      $data['all_data'] = ProcessORF::selectRaw("SUM(Energy_Delivery) as eg")->first()->eg;
-      $data['data_yesterday'] = ProcessORF::selectRaw("SUM(Energy_Delivery) as eg")->whereRaw('DATE(Date) = CURDATE() - INTERVAL 1 DAY')->first()->eg;
+      $data['current_year'] = ProcessORF::selectRaw("SUM(Energy_Delivery) as eg")->whereRaw('Year(Date) = Year(CURRENT_DATE())')->first();
+      $data['all_data'] = ProcessORF::selectRaw("SUM(Energy_Delivery) as eg")->first();
+      $data['data_yesterday'] = ProcessORF::selectRaw("SUM(Energy_Delivery) as eg")->whereRaw('DATE(Date) = CURDATE() - INTERVAL 1 DAY')->first();
 
-
-      $data['current_year'] = !is_null($data['current_year']) ? (float) $data['current_year'] : 0;
-      $data['all_data'] = !is_null($data['all_data']) ? (float) $data['all_data'] : 0;
-      $data['data_yesterday'] = !is_null($data['data_yesterday']) ? (float) $data['data_yesterday'] : 0;
+      $data['current_year'] = ($data['current_year'] && !is_null($data['current_year']->eg)) ? (float) $data['current_year']->eg : 0;
+      $data['all_data'] = ($data['all_data'] && !is_null($data['all_data']->eg)) ? (float) $data['all_data']->eg : 0;
+      $data['data_yesterday'] = ($data['data_yesterday'] && !is_null($data['data_yesterday']->eg)) ? (float) $data['data_yesterday']->eg : 0;
 
       $data['current_year'] = number_format((float) $data['current_year'] * 1000, 2, ',', '.');
       $data['all_data'] = number_format((float) $data['all_data'] * 1000, 2, ',', '.');
