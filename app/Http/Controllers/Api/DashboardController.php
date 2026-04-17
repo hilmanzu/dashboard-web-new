@@ -4,12 +4,14 @@ namespace App\Http\Controllers\Api;
 
 use App\Http\Controllers\Controller;
 use App\Models\Survey;
+use App\Models\SurveyConfig;
 use App\Models\SurveyResponse;
 use App\Models\User;
 use App\Models\UserInfo;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
+use Carbon\Carbon;
 
 use App\Models\LNGSupplyProjection;
 use App\Models\LNGNomination;
@@ -19,6 +21,8 @@ use App\Models\ProcessORF;
 use App\Models\Keluhan;
 use App\Models\LaytimeDemurrage;
 use App\Models\Administration;
+use App\Models\MasterSheet;
+use DateTime;
 
 use Yajra\DataTables\Facades\DataTables;
 
@@ -64,6 +68,9 @@ class DashboardController extends Controller
             $data['surveySummary']['total'] = $data['surveySummary']['semester_1'];
         }
 
+        // Target score for current year
+        $data['targetScore'] = SurveyConfig::where('year', $year)->value('target_value') ?? 0;
+
         if (isset($user->userInfo) && !$user->isAdmin()) {
             if ($user->userInfo->type == UserInfo::TYPE_EXTERNAL) {
                 $decoded = json_decode($user->userInfo->external_attributes, false);
@@ -95,6 +102,30 @@ class DashboardController extends Controller
         $data['isAdmin'] = $user->isAdmin();
 
         return response()->json($data);
+    }
+
+    /**
+     * Update survey data for a given year (AJAX)
+     */
+    public function updateSurveyYear(Request $request)
+    {
+        $year = $request->input('year');
+
+        $data['surveySummary']['semester_1'] = SurveyResponse::getSummary($year, 1);
+        $data['surveySummary']['semester_2'] = SurveyResponse::getSummary($year, 2);
+        $data['surveySummary']['total'] = ($data['surveySummary']['semester_1'] + $data['surveySummary']['semester_2']) / 2;
+
+        if ($data['surveySummary']['semester_1'] === 0) {
+            $data['surveySummary']['total'] = $data['surveySummary']['semester_2'];
+        }
+
+        if ($data['surveySummary']['semester_2'] === 0) {
+            $data['surveySummary']['total'] = $data['surveySummary']['semester_1'];
+        }
+
+        $data['targetScore'] = SurveyConfig::where('year', $year)->value('target_value') ?? 0;
+
+        return response()->json(['success' => true, 'data' => $data]);
     }
 
     /**
@@ -155,69 +186,160 @@ class DashboardController extends Controller
     }
 
     /**
-     * Get LNG projection chart data
+     * Get LNG projection chart data — enhanced with company filter and summary stats
      */
     public function getLngProjectionChart(Request $request)
     {
         $user = $this->authUser();
         $year = $request->year ?? date('Y');
-        $dataChart = array();
-        for ($i = 1; $i <= 12; $i++) {
-            $dt = array();
+        $company = $request->company ?? 'total';
+
+        if ($company === 'all') {
+            $companies = ['PGN', 'PLN'];
+            $results = [];
+
+            foreach ($companies as $comp) {
+                $newRequest = clone $request;
+                $newRequest->merge(['company' => $comp]);
+                $results[strtolower($comp)] = $this->getLngProjectionChart($newRequest)->getData(true);
+            }
+
+            return response()->json($results);
+        }
+
+        $dataChart = [];
+
+        $isCurrentYear = $year == date('Y');
+        $monthLength = $isCurrentYear ? (int)date('n') : 12;
+
+        for ($i = 1; $i <= $monthLength; $i++) {
+            $dt = [];
             $maketime = mktime(0, 0, 0, $i, 1, $year);
 
-            $laytimeData = LaytimeDemurrage::select('ship_nomination_id')->whereRaw('MONTH(closing_custody_transfer_inspection) = MONTH("' . date('Y-m-d', $maketime) . '") AND YEAR(closing_custody_transfer_inspection) = YEAR("' . date('Y-m-d', $maketime) . '")')->whereNotNull('closing_custody_transfer_inspection');
+            if ($company !== 'total') {
+                $laytimeData = LaytimeDemurrage::select('ship_nomination_id')
+                    ->whereRaw('MONTH(sts_end_time) = MONTH(?) AND YEAR(sts_end_time) = YEAR(?)', [date('Y-m-d', $maketime), date('Y-m-d', $maketime)])
+                    ->whereNotNull('sts_end_time')
+                    ->where('cargo_owner', 'LIKE', '%' . $company . '%');
+            } else {
+                $laytimeData = LaytimeDemurrage::select('ship_nomination_id')
+                    ->whereRaw('MONTH(sts_end_time) = MONTH(?) AND YEAR(sts_end_time) = YEAR(?)', [date('Y-m-d', $maketime), date('Y-m-d', $maketime)])
+                    ->whereNotNull('sts_end_time');
+            }
+
             if ($user->userInfo->type == 2) {
                 $laytimeData = $laytimeData->where('company_id', $user->company_id);
             }
 
             $shipNominationIds = $laytimeData->pluck('ship_nomination_id')->toArray();
 
-            $y_data = LNGSupplyProjection::selectRaw("SUM(realization) as total_lng, MIN(realization) as min_lng, MAX(realization) as max_lng, COUNT(realization) as count_realization")->whereIn('ship_nomination_id', $shipNominationIds)->where('administration_status', 'completed');
+            if ($company !== 'total') {
+                $y_data = LNGSupplyProjection::selectRaw("SUM(realization) as total_lng, MIN(realization) as min_lng, MAX(realization) as max_lng, COUNT(realization) as count_realization")
+                    ->whereIn('ship_nomination_id', $shipNominationIds)
+                    ->where('administration_status', 'completed')
+                    ->where('cargo_owner', 'LIKE', '%' . $company . '%');
+
+                $z_data = LNGSupplyProjection::selectRaw("COUNT(id) as total_lng")
+                    ->whereIn('ship_nomination_id', $shipNominationIds)
+                    ->where('administration_status', 'completed')
+                    ->where('cargo_owner', 'LIKE', '%' . $company . '%');
+            } else {
+                $y_data = LNGSupplyProjection::selectRaw("SUM(realization) as total_lng, MIN(realization) as min_lng, MAX(realization) as max_lng, COUNT(realization) as count_realization")
+                    ->whereIn('ship_nomination_id', $shipNominationIds)
+                    ->where('administration_status', 'completed');
+
+                $z_data = LNGSupplyProjection::selectRaw("COUNT(id) as total_lng")
+                    ->whereIn('ship_nomination_id', $shipNominationIds)
+                    ->where('administration_status', 'completed');
+            }
 
             if ($user->userInfo->type == 2) {
                 $y_data = $y_data->where('company_id', $user->company_id);
             }
-            $dt['x'] = Date('M', $maketime);
-            $dt['y'] = !is_null($y_data->first()->total_lng) ? (float) $y_data->first()->total_lng : 0;
-            $dt['min'] = !is_null($y_data->first()->min_lng) ? (float) $y_data->first()->min_lng : 0;
-            $dt['max'] = !is_null($y_data->first()->max_lng) ? (float) $y_data->first()->max_lng : 0;
-            $dt['mean'] = $dt['y'] == 0 ? 0 : $dt['y'] / $y_data->first()->count_realization;
-            $dt['fillColor'] = '#7367F0';
+
+            $y_result = $y_data->first();
+            $z_result = $z_data->first();
+
+            $dt['x'] = date('M', $maketime);
+            $dt['y'] = $y_result && $y_result->total_lng !== null ? (float) $y_result->total_lng : 0;
+            $dt['max'] = $y_result && $y_result->max_lng !== null ? (float) $y_result->max_lng : 0;
+            $dt['min'] = $y_result && $y_result->min_lng !== null ? (float) $y_result->min_lng : 0;
+            $dt['totsts'] = $z_result && $z_result->total_lng !== null ? (float) $z_result->total_lng : 0;
+            $dt['mean'] = ($dt['y'] == 0 || $y_result->count_realization == 0) ? 0 : $dt['y'] / $y_result->count_realization;
             $dt['value'] = $dt['y'];
-            array_push($dataChart, $dt);
+
+            $dataChart[] = $dt;
         }
 
-        return response()->json($dataChart);
+        // Calculate summary stats
+        if ($year == Carbon::now()->year) {
+            $currentDayOfYear = Carbon::now()->dayOfYear;
+        } else {
+            $startDate = Carbon::createFromDate($year, 1, 1);
+            $endDate = Carbon::createFromDate($year, 12, 31);
+            $currentDayOfYear = $startDate->diffInDays($endDate) + 1;
+        }
+
+        $totalLngForYear = collect($dataChart)->sum('y');
+        $sts = collect($dataChart)->sum('totsts');
+        $totalStdCargo = round($totalLngForYear / 130000, 2);
+
+        // For comparison with current year
+        $currentMonth = (int)date('n');
+        $dataChartToCurrentMonth = array_filter($dataChart, function ($item) use ($currentMonth) {
+            return date('n', strtotime($item['x'] . ' 1 ' . date('Y'))) <= $currentMonth;
+        });
+
+        $totalLngForYearToCurrentMonth = collect($dataChartToCurrentMonth)->sum('y');
+        $stsToCurrentMonth = collect($dataChartToCurrentMonth)->sum('totsts');
+        $totalStdCargoToCurrentMonth = round($totalLngForYearToCurrentMonth / 130000, 2);
+
+        return response()->json([
+            'data' => $dataChart,
+            'std_cargo' => $totalStdCargo,
+            'total_sts' => $sts,
+            'total_lng_for_year' => $totalLngForYear,
+            'data_to_current_month' => array_values($dataChartToCurrentMonth),
+            'std_cargo_to_current_month' => $totalStdCargoToCurrentMonth,
+            'total_sts_to_current_month' => $stsToCurrentMonth,
+            'total_lng_for_year_to_current_month' => $totalLngForYearToCurrentMonth,
+        ]);
     }
 
     /**
-     * Get STS chart data
+     * Get STS chart data — yearly range (10 years back)
      */
     public function getStsChart(Request $request)
     {
         $user = $this->authUser();
         $year = $request->year ?? date('Y');
-        $dataChart = array();
-        for ($i = 1; $i <= 12; $i++) {
-            $dt = array();
-            $maketime = mktime(0, 0, 0, $i, 1, $year);
+        $endyear = $year;
+        $startYear = $year - 10;
 
-            $laytimeData = LaytimeDemurrage::select('ship_nomination_id')->whereRaw('MONTH(closing_custody_transfer_inspection) = MONTH("' . date('Y-m-d', $maketime) . '") AND YEAR(closing_custody_transfer_inspection) = YEAR("' . date('Y-m-d', $maketime) . '")')->whereNotNull('closing_custody_transfer_inspection');
+        $dataChart = array();
+        for ($y = $startYear; $y <= $endyear; $y++) {
+            $dt = array();
+
+            $laytimeData = LaytimeDemurrage::select('ship_nomination_id')
+                ->whereYear('closing_custody_transfer_inspection', $y)
+                ->whereNotNull('closing_custody_transfer_inspection');
+
             if ($user->userInfo->type == 2) {
                 $laytimeData = $laytimeData->where('company_id', $user->company_id);
             }
 
             $shipNominationIds = $laytimeData->pluck('ship_nomination_id')->toArray();
 
-            $y_data = LNGSupplyProjection::selectRaw("COUNT(id) as total_lng")->whereIn('ship_nomination_id', $shipNominationIds)->where('administration_status', 'completed');
+            $y_data = LNGSupplyProjection::selectRaw("COUNT(id) as total_lng")
+                ->whereIn('ship_nomination_id', $shipNominationIds)
+                ->where('administration_status', 'completed');
 
             if ($user->userInfo->type == 2) {
                 $y_data = $y_data->where('company_id', $user->company_id);
             }
 
-            $dt['x'] = Date('M', $maketime);
-            $dt['y'] = !is_null($y_data->first()->total_lng) ? (float) $y_data->first()->total_lng : 0;
+            $dt['x'] = $y;
+            $dt['y'] = !is_null($y_data->first()->total_lng) ? (float)$y_data->first()->total_lng : 0;
             $dt['fillColor'] = '#00CFE8';
             array_push($dataChart, $dt);
         }
@@ -226,9 +348,22 @@ class DashboardController extends Controller
     }
 
     /**
-     * Get BOG chart data
+     * Get BOG chart data — enhanced with type (fsru/tua) and company params
      */
     public function getBogChart(Request $request)
+    {
+        $type = $request->type ?? 'fsru';
+
+        if ($type === 'fsru') {
+            return $this->getBogChartFsru($request);
+        } elseif ($type === 'tua') {
+            return $this->getBogChartTua($request);
+        }
+
+        return response()->json(['message' => 'Invalid type parameter'], 400);
+    }
+
+    private function getBogChartFsru(Request $request)
     {
         try {
             DB::connection('mysql_simom')->getPdo();
@@ -269,7 +404,7 @@ class DashboardController extends Controller
 
                 if ($total_ng_monthly != 0 && $lng_ghv_monthly != 0 && $lng_density_monthly != 0) {
                     $bog_monthly_val = (($total_ng_monthly / $lng_ghv_monthly / $lng_density_monthly) / 170000) * 100;
-                    $dt['y'] = (($total_ng_monthly / $lng_ghv_monthly / $lng_density_monthly) / 170000) * 100;
+                    $dt['y'] = number_format((($total_ng_monthly / $lng_ghv_monthly / $lng_density_monthly) / 170000) * 100, 5, '.', ',');
                 } else {
                     $bog_monthly_val = 0;
                     $dt['y'] = 0;
@@ -289,50 +424,377 @@ class DashboardController extends Controller
 
                 $dt['x'] = Date('M', $maketime);
                 $dt['fillColor'] = '#00CFE8';
-                $dt['y'] = number_format($dt['y'], 5);
-                $dt['mean'] = $bog_monthly_val == 0 ? 0 : number_format($bog_monthly_val / $bog_count_monthly->total_ng, 4, ',', '.');
-                $dt['min'] = $min_bog_monthly == 0 ? 0 : number_format($min_bog_monthly, 4, ',', '.');
-                $dt['max'] = $max_bog_monthly == 0 ? 0 : number_format($max_bog_monthly, 4, ',', '.');
+                $dt['y'] = number_format($dt['y'], 5, '.', ',');
+                $dt['mean'] = number_format($dt['y'], 5, ',', '.');
+                $dt['min'] = $min_bog_monthly == 0 ? 0 : number_format($min_bog_monthly, 5, ',', '.');
+                $dt['max'] = $max_bog_monthly == 0 ? 0 : number_format($max_bog_monthly, 5, ',', '.');
                 array_push($dataChart, $dt);
             }
-
             return response()->json($dataChart);
         } catch (\Exception $e) {
             return response()->json(['message' => 'Cannot connect to SIMOM database', 'error' => $e->getMessage()], 500);
         }
     }
 
+    private function getBogChartTua(Request $request)
+    {
+        try {
+            $year = $request->year ?? date('Y');
+            $company = strtolower($request->company ?? 'total');
+
+            $result = [];
+
+            for ($i = 1; $i <= 12; $i++) {
+                $maketime = mktime(0, 0, 0, $i, 1, $year);
+                $month = date('M', $maketime);
+
+                $query = DB::table('master_sheet')
+                    ->join('bog', 'master_sheet.bog_id', '=', 'bog.id')
+                    ->whereMonth('master_sheet.date', $i)
+                    ->whereYear('master_sheet.date', $year);
+
+                if ($company === 'pgnpln') {
+                    $data = $query->selectRaw("
+                        AVG(bog.pln_percentage) as avg_pln,
+                        MIN(bog.pln_percentage) as min_pln,
+                        MAX(bog.pln_percentage) as max_pln,
+                        AVG(bog.pgn_percentage) as avg_pgn,
+                        MIN(bog.pgn_percentage) as min_pgn,
+                        MAX(bog.pgn_percentage) as max_pgn
+                    ")->first();
+
+                    $result['pln'][] = [
+                        'x' => $month,
+                        'y' => number_format($data->avg_pln * 100 ?? 0, 5, '.', ','),
+                        'min' => number_format($data->min_pln * 100 ?? 0, 5, ',', '.'),
+                        'max' => number_format($data->max_pln * 100 ?? 0, 5, ',', '.'),
+                        'mean' => number_format($data->avg_pln * 100 ?? 0, 5, ',', '.')
+                    ];
+
+                    $result['pgn'][] = [
+                        'x' => $month,
+                        'y' => number_format($data->avg_pgn * 100 ?? 0, 5, '.', ','),
+                        'min' => number_format($data->min_pgn * 100 ?? 0, 5, ',', '.'),
+                        'max' => number_format($data->max_pgn * 100 ?? 0, 5, ',', '.'),
+                        'mean' => number_format($data->avg_pgn * 100 ?? 0, 5, ',', '.')
+                    ];
+                } elseif ($company === 'total') {
+                    $data = $query->selectRaw("
+                        AVG(bog.total_percentage) as avg_val,
+                        MIN(bog.total_percentage) as min_val,
+                        MAX(bog.total_percentage) as max_val")->first();
+
+                    $result[] = [
+                        'x' => $month,
+                        'y' => number_format($data->avg_val * 100 ?? 0, 5, '.', ','),
+                        'min' => number_format($data->min_val * 100 ?? 0, 5, ',', '.'),
+                        'max' => number_format($data->max_val * 100 ?? 0, 5, ',', '.'),
+                        'mean' => number_format($data->avg_val * 100 ?? 0, 5, ',', '.')
+                    ];
+                } else {
+                    $column = $company === 'pln' ? 'pln_percentage' : 'pgn_percentage';
+
+                    $data = $query->selectRaw("
+                        AVG(bog.$column) as avg_val,
+                        MIN(bog.$column) as min_val,
+                        MAX(bog.$column) as max_val
+                    ")->first();
+
+                    $result[] = [
+                        'x' => $month,
+                        'y' => number_format($data->avg_val * 100 ?? 0, 5, '.', ','),
+                        'min' => number_format($data->min_val * 100 ?? 0, 5, ',', '.'),
+                        'max' => number_format($data->max_val * 100 ?? 0, 5, ',', '.'),
+                        'mean' => number_format($data->avg_val * 100 ?? 0, 5, ',', '.')
+                    ];
+                }
+            }
+
+            return response()->json($result);
+        } catch (\Exception $e) {
+            return response()->json(['message' => 'Error fetching BOG TUA data', 'error' => $e->getMessage()], 500);
+        }
+    }
+
     /**
-     * Get energy chart data
+     * Get energy chart data — enhanced with company filter and PGN/PLN breakdown
      */
     public function getEnergyChart(Request $request)
     {
         try {
             DB::connection('mysql_simom')->getPdo();
             $year = $request->year ?? date('Y');
+            $company = $request->company ?? 'total';
             $dataChart = array();
-            for ($i = 1; $i <= 12; $i++) {
-                $dt = array();
-                $maketime = mktime(0, 0, 0, $i, 1, $year);
+            $averageEnergyPerDayChart = array();
+            $inputData = array();
+            $dataChartPgn = [];
+            $dataChartPln = [];
 
-                $total_monthly_energy_data = ProcessORF::selectRaw("COUNT(Energy_Delivery) as mean_eg")->whereRaw('MONTH(Date) = MONTH("' . date('Y-m-d', $maketime) . '") AND YEAR(Date) = YEAR("' . date('Y-m-d', $maketime) . '")')->first()->mean_eg;
-                $min_monthly_energy_data = ProcessORF::selectRaw("MIN(Energy_Delivery) as min_eg")->whereRaw('MONTH(Date) = MONTH("' . date('Y-m-d', $maketime) . '") AND YEAR(Date) = YEAR("' . date('Y-m-d', $maketime) . '")')->first()->min_eg;
-                $max_monthly_energy_data = ProcessORF::selectRaw("MAX(Energy_Delivery) as max_eg")->whereRaw('MONTH(Date) = MONTH("' . date('Y-m-d', $maketime) . '") AND YEAR(Date) = YEAR("' . date('Y-m-d', $maketime) . '")')->first()->max_eg;
-                $y_data = ProcessORF::selectRaw("SUM(Energy_Delivery) as monthly_eg")->whereRaw('MONTH(Date) = MONTH("' . date('Y-m-d', $maketime) . '") AND YEAR(Date) = YEAR("' . date('Y-m-d', $maketime) . '")')->first()->monthly_eg;
+            $isCurrentYear = $year == date('Y');
+            $monthLength = $isCurrentYear ? (int)date('n') : 12;
 
-                $y = !is_null($y_data) ? (float) $y_data * 1000 : 0.00;
+            if ($company === 'pgn' || $company === 'pln') {
+                $column = $company === 'pgn' ? 'pgn_mmbtu' : 'pln_mmbtu';
 
-                $dt['x'] = Date('M', $maketime);
-                $dt['y'] = round($y);
-                $dt['fillColor'] = '#28C76F';
-                $dt['value'] = $y != 0 ? number_format($y, 2, ',', '.') : 0;
-                $dt['mean'] = $y != 0 ? number_format($y / ($total_monthly_energy_data * 1000), 2, ',', '.') : 0;
-                $dt['min'] = number_format($min_monthly_energy_data * 1000, 2, ',', '.');
-                $dt['max'] = number_format($max_monthly_energy_data * 1000, 2, ',', '.');
-                array_push($dataChart, $dt);
+                for ($i = 1; $i <= $monthLength; $i++) {
+                    $dt = array();
+                    $maketime = mktime(0, 0, 0, $i, 1, $year);
+
+                    $total_monthly_energy_data = DB::table('master_sheet')
+                        ->join('send_out', 'master_sheet.send_out_id', '=', 'send_out.id')
+                        ->selectRaw('COUNT(send_out.' . $column . ') as mean_eg')
+                        ->whereRaw('MONTH(master_sheet.date) = MONTH("' . date('Y-m-d', $maketime) . '") AND YEAR(master_sheet.date) = YEAR("' . date('Y-m-d', $maketime) . '")')
+                        ->first()->mean_eg;
+
+                    $min_monthly_energy_data = DB::table('master_sheet')
+                        ->join('send_out', 'master_sheet.send_out_id', '=', 'send_out.id')
+                        ->selectRaw('MIN(send_out.' . $column . ') as min_eg')
+                        ->whereRaw('MONTH(master_sheet.date) = MONTH("' . date('Y-m-d', $maketime) . '") AND YEAR(master_sheet.date) = YEAR("' . date('Y-m-d', $maketime) . '")')
+                        ->first()->min_eg;
+
+                    $max_monthly_energy_data = DB::table('master_sheet')
+                        ->join('send_out', 'master_sheet.send_out_id', '=', 'send_out.id')
+                        ->selectRaw('MAX(send_out.' . $column . ') as max_eg')
+                        ->whereRaw('MONTH(master_sheet.date) = MONTH("' . date('Y-m-d', $maketime) . '") AND YEAR(master_sheet.date) = YEAR("' . date('Y-m-d', $maketime) . '")')
+                        ->first()->max_eg;
+
+                    $y_data = DB::table('master_sheet')
+                        ->join('send_out', 'master_sheet.send_out_id', '=', 'send_out.id')
+                        ->selectRaw('SUM(send_out.' . $column . ') as monthly_eg')
+                        ->whereRaw('MONTH(master_sheet.date) = MONTH("' . date('Y-m-d', $maketime) . '") AND YEAR(master_sheet.date) = YEAR("' . date('Y-m-d', $maketime) . '")')
+                        ->first()->monthly_eg;
+
+                    $y = !is_null($y_data) ? (float) $y_data : 0.00;
+
+                    $dt['x'] = Date('M', $maketime);
+                    $dt['y'] = round($y);
+                    $dt['values'] = $y != 0 ? number_format($y, 2, ',', '.') : 0;
+                    $dt['mean'] = $y != 0 ? number_format($y / ($total_monthly_energy_data * 1000), 2, ',', '.') : 0;
+                    $dt['min'] = number_format($min_monthly_energy_data, 2, ',', '.');
+                    $dt['max'] = number_format($max_monthly_energy_data, 2, ',', '.');
+                    $dt['value'] = $dt['y'];
+                    array_push($dataChart, $dt);
+
+                    $averageEnergyPerDay = $total_monthly_energy_data > 0 ? ($y / $total_monthly_energy_data) / 1000 : 0;
+
+                    $averageEnergyPerDayChart[] = [
+                        'x' => date('M', $maketime),
+                        'y' => round($averageEnergyPerDay, 2),
+                        'values' => $averageEnergyPerDay != 0 ? number_format($averageEnergyPerDay, 2, ',', '.') : 0,
+                        'mean' => $averageEnergyPerDay != 0 ? number_format($averageEnergyPerDay, 2, ',', '.') : 0,
+                        'min' => 0,
+                        'max' => 0,
+                        'value' => number_format($averageEnergyPerDay)
+                    ];
+
+                    array_push($inputData, $y);
+                }
+            } elseif ($company === 'total') {
+                for ($i = 1; $i <= $monthLength; $i++) {
+                    $dt = array();
+                    $maketime = mktime(0, 0, 0, $i, 1, $year);
+
+                    $total_monthly_energy_data = ProcessORF::selectRaw("COUNT(Energy_Delivery) as mean_eg")->whereRaw('MONTH(Date) = MONTH("' . date('Y-m-d', $maketime) . '") AND YEAR(Date) = YEAR("' . date('Y-m-d', $maketime) . '")')->first()->mean_eg;
+                    $min_monthly_energy_data = ProcessORF::selectRaw("MIN(Energy_Delivery) as min_eg")->whereRaw('MONTH(Date) = MONTH("' . date('Y-m-d', $maketime) . '") AND YEAR(Date) = YEAR("' . date('Y-m-d', $maketime) . '")')->first()->min_eg;
+                    $max_monthly_energy_data = ProcessORF::selectRaw("MAX(Energy_Delivery) as max_eg")->whereRaw('MONTH(Date) = MONTH("' . date('Y-m-d', $maketime) . '") AND YEAR(Date) = YEAR("' . date('Y-m-d', $maketime) . '")')->first()->max_eg;
+                    $y_data = ProcessORF::selectRaw("SUM(Energy_Delivery) as monthly_eg")->whereRaw('MONTH(Date) = MONTH("' . date('Y-m-d', $maketime) . '") AND YEAR(Date) = YEAR("' . date('Y-m-d', $maketime) . '")')->first()->monthly_eg;
+
+                    $y = !is_null($y_data) ? (float) $y_data * 1000 : 0.00;
+
+                    $dt['x'] = Date('M', $maketime);
+                    $dt['y'] = round($y);
+                    $dt['values'] = $y != 0 ? number_format($y, 2, ',', '.') : 0;
+                    $dt['mean'] = $y != 0 ? number_format($y / ($total_monthly_energy_data * 1000), 2, ',', '.') : 0;
+                    $dt['min'] = number_format($min_monthly_energy_data * 1000, 2, ',', '.');
+                    $dt['max'] = number_format($max_monthly_energy_data * 1000, 2, ',', '.');
+                    $dt['value'] = $dt['y'];
+                    array_push($dataChart, $dt);
+
+                    $averageEnergyPerDay = $total_monthly_energy_data > 0 ? ($y / $total_monthly_energy_data) / 1000 : 0;
+
+                    $averageEnergyPerDayChart[] = [
+                        'x' => date('M', $maketime),
+                        'y' => round($averageEnergyPerDay, 2),
+                        'values' => $averageEnergyPerDay != 0 ? number_format($averageEnergyPerDay, 2, ',', '.') : 0,
+                        'mean' => $averageEnergyPerDay != 0 ? number_format($averageEnergyPerDay, 2, ',', '.') : 0,
+                        'min' => 0,
+                        'max' => 0,
+                        'value' => number_format($averageEnergyPerDay)
+                    ];
+
+                    array_push($inputData, $y);
+                }
+            } else {
+                // company = 'all' -> PGN & PLN separate
+                $columnTotal = 'total_mmbtu';
+                for ($i = 1; $i <= $monthLength; $i++) {
+                    $maketime = mktime(0, 0, 0, $i, 1, $year);
+
+                    foreach (['pgn_mmbtu' => &$dataChartPgn, 'pln_mmbtu' => &$dataChartPln] as $col => &$targetArray) {
+                        $sum = DB::table('master_sheet')
+                            ->join('send_out', 'master_sheet.send_out_id', '=', 'send_out.id')
+                            ->selectRaw("SUM(send_out.{$col}) as monthly_eg")
+                            ->whereRaw('MONTH(master_sheet.date) = ?', [$i])
+                            ->whereRaw('YEAR(master_sheet.date) = ?', [$year])
+                            ->first()->monthly_eg;
+
+                        $mean_count = DB::table('master_sheet')
+                            ->join('send_out', 'master_sheet.send_out_id', '=', 'send_out.id')
+                            ->selectRaw("COUNT(send_out.{$col}) as mean_eg")
+                            ->whereRaw('MONTH(master_sheet.date) = ?', [$i])
+                            ->whereRaw('YEAR(master_sheet.date) = ?', [$year])
+                            ->first()->mean_eg;
+
+                        $min = DB::table('master_sheet')
+                            ->join('send_out', 'master_sheet.send_out_id', '=', 'send_out.id')
+                            ->selectRaw("MIN(send_out.{$col}) as min_eg")
+                            ->whereRaw('MONTH(master_sheet.date) = ?', [$i])
+                            ->whereRaw('YEAR(master_sheet.date) = ?', [$year])
+                            ->first()->min_eg;
+
+                        $max = DB::table('master_sheet')
+                            ->join('send_out', 'master_sheet.send_out_id', '=', 'send_out.id')
+                            ->selectRaw("MAX(send_out.{$col}) as max_eg")
+                            ->whereRaw('MONTH(master_sheet.date) = ?', [$i])
+                            ->whereRaw('YEAR(master_sheet.date) = ?', [$year])
+                            ->first()->max_eg;
+
+                        $y = !is_null($sum) ? (float) $sum : 0.00;
+                        $mean = $mean_count && $mean_count != 0 ? $y / ($mean_count * 1000) : 0;
+
+                        $targetArray[] = [
+                            'x' => Date('M', $maketime),
+                            'y' => round($y),
+                            'values' => $y != 0 ? number_format($y, 2, ',', '.') : 0,
+                            'mean' => number_format($mean, 2, ',', '.'),
+                            'min' => number_format($min, 2, ',', '.'),
+                            'max' => number_format($max, 2, ',', '.'),
+                            'value' => round($y),
+                        ];
+                    }
+
+                    // Also compute total for the main chart
+                    $total_monthly_energy_data = DB::table('master_sheet')
+                        ->join('send_out', 'master_sheet.send_out_id', '=', 'send_out.id')
+                        ->selectRaw('COUNT(send_out.' . $columnTotal . ') as mean_eg')
+                        ->whereRaw('MONTH(master_sheet.date) = MONTH("' . date('Y-m-d', $maketime) . '") AND YEAR(master_sheet.date) = YEAR("' . date('Y-m-d', $maketime) . '")')
+                        ->first()->mean_eg;
+
+                    $min_monthly_energy_data = DB::table('master_sheet')
+                        ->join('send_out', 'master_sheet.send_out_id', '=', 'send_out.id')
+                        ->selectRaw('MIN(send_out.' . $columnTotal . ') as min_eg')
+                        ->whereRaw('MONTH(master_sheet.date) = MONTH("' . date('Y-m-d', $maketime) . '") AND YEAR(master_sheet.date) = YEAR("' . date('Y-m-d', $maketime) . '")')
+                        ->first()->min_eg;
+
+                    $max_monthly_energy_data = DB::table('master_sheet')
+                        ->join('send_out', 'master_sheet.send_out_id', '=', 'send_out.id')
+                        ->selectRaw('MAX(send_out.' . $columnTotal . ') as max_eg')
+                        ->whereRaw('MONTH(master_sheet.date) = MONTH("' . date('Y-m-d', $maketime) . '") AND YEAR(master_sheet.date) = YEAR("' . date('Y-m-d', $maketime) . '")')
+                        ->first()->max_eg;
+
+                    $y_data = DB::table('master_sheet')
+                        ->join('send_out', 'master_sheet.send_out_id', '=', 'send_out.id')
+                        ->selectRaw('SUM(send_out.' . $columnTotal . ') as monthly_eg')
+                        ->whereRaw('MONTH(master_sheet.date) = MONTH("' . date('Y-m-d', $maketime) . '") AND YEAR(master_sheet.date) = YEAR("' . date('Y-m-d', $maketime) . '")')
+                        ->first()->monthly_eg;
+
+                    $y = !is_null($y_data) ? (float) $y_data : 0.00;
+
+                    $dt = [];
+                    $dt['x'] = Date('M', $maketime);
+                    $dt['y'] = round($y);
+                    $dt['values'] = $y != 0 ? number_format($y, 2, ',', '.') : 0;
+                    $dt['mean'] = $y != 0 ? number_format($y / ($total_monthly_energy_data * 1000), 2, ',', '.') : 0;
+                    $dt['min'] = number_format($min_monthly_energy_data, 2, ',', '.');
+                    $dt['max'] = number_format($max_monthly_energy_data, 2, ',', '.');
+                    $dt['value'] = $dt['y'];
+                    array_push($dataChart, $dt);
+
+                    $averageEnergyPerDay = $total_monthly_energy_data > 0 ? ($y / $total_monthly_energy_data) / 1000 : 0;
+
+                    $averageEnergyPerDayChart[] = [
+                        'x' => date('M', $maketime),
+                        'y' => round($averageEnergyPerDay, 2),
+                        'values' => $averageEnergyPerDay != 0 ? number_format($averageEnergyPerDay, 2, ',', '.') : 0,
+                        'mean' => $averageEnergyPerDay != 0 ? number_format($averageEnergyPerDay, 2, ',', '.') : 0,
+                        'min' => 0,
+                        'max' => 0,
+                        'value' => number_format($averageEnergyPerDay)
+                    ];
+
+                    array_push($inputData, $y);
+                }
             }
 
-            return response()->json($dataChart);
+            // Calculate summary stats
+            if ($year == Carbon::now()->year) {
+                $currentDayOfYear = Carbon::yesterday()->dayOfYear;
+            } else {
+                $startDate = Carbon::createFromDate($year, 1, 1);
+                $endDate = Carbon::createFromDate($year, 12, 31);
+                $currentDayOfYear = $startDate->diffInDays($endDate) + 1;
+            }
+
+            $totalEnergyForYear = round(collect($dataChart)->sum('y') / 1000, 2);
+            $roundAverageEnergyForYear = round($totalEnergyForYear / $currentDayOfYear, 2);
+
+            $maxutil = 240 * $currentDayOfYear;
+            $averageEnergyForInput = round(($totalEnergyForYear / $maxutil) * 100, 2);
+
+            $currentMonth = (int)date('n');
+            $startDateComparison = Carbon::createFromDate(date('Y'), 1, 1);
+            $endDateComparison = Carbon::createFromDate(date('Y'), date('n'), date('j') - 1);
+            $currentDayOfYearComparison = $startDateComparison->diffInDays($endDateComparison) + 1;
+
+            $dataChartToCurrentMonth = array_filter($dataChart, function ($item) use ($currentMonth) {
+                return date('n', strtotime($item['x'] . ' 1 ' . date('Y'))) <= $currentMonth;
+            });
+            $avarageDataChartToCurrentMonth = array_filter($averageEnergyPerDayChart, function ($item) use ($currentMonth) {
+                return date('n', strtotime($item['x'] . ' 1 ' . date('Y'))) <= $currentMonth;
+            });
+
+            $totalEnergyForYearToCurrentMonth = round(collect($dataChartToCurrentMonth)->sum('y') / 1000, 2);
+            $roundAverageEnergyForYearToCurrentMonth = round($totalEnergyForYearToCurrentMonth / $currentDayOfYearComparison, 2);
+            $averageEnergyForInputToCurrentMonth = round(($totalEnergyForYearToCurrentMonth / (240 * $currentDayOfYearComparison)) * 100, 2);
+
+            // Company breakdown
+            $totalEnergyForYearPgn = 0;
+            $totalEnergyForYearPln = 0;
+            $averageEnergyForYearPgn = 0;
+            $averageEnergyForYearPln = 0;
+            $averageEnergyInputPgn = 0;
+            $averageEnergyInputPln = 0;
+
+            if ($company === 'all') {
+                $totalEnergyForYearPgn = round(collect($dataChartPgn)->sum('y') / 1000, 2);
+                $totalEnergyForYearPln = round(collect($dataChartPln)->sum('y') / 1000, 2);
+                $averageEnergyForYearPgn = round($totalEnergyForYearPgn / $currentDayOfYear, 2);
+                $averageEnergyForYearPln = round($totalEnergyForYearPln / $currentDayOfYear, 2);
+                $averageEnergyInputPgn = round(($totalEnergyForYearPgn / $maxutil) * 100, 2);
+                $averageEnergyInputPln = round(($totalEnergyForYearPln / $maxutil) * 100, 2);
+            }
+
+            return response()->json([
+                'data' => $dataChart,
+                'data_pgn' => $dataChartPgn,
+                'data_pln' => $dataChartPln,
+                'avarage_energy_per_day' => $averageEnergyPerDayChart,
+                'total_energy_for_year' => $totalEnergyForYear,
+                'average_energy_for_year' => $roundAverageEnergyForYear,
+                'average_energy_input' => $averageEnergyForInput,
+                'total_energy_for_year_pgn' => $totalEnergyForYearPgn,
+                'average_energy_for_year_pgn' => $averageEnergyForYearPgn,
+                'average_energy_input_pgn' => $averageEnergyInputPgn,
+                'total_energy_for_year_pln' => $totalEnergyForYearPln,
+                'average_energy_for_year_pln' => $averageEnergyForYearPln,
+                'average_energy_input_pln' => $averageEnergyInputPln,
+                'total_energy_for_year_to_current_month' => $totalEnergyForYearToCurrentMonth,
+                'average_energy_for_year_to_current_month' => $roundAverageEnergyForYearToCurrentMonth,
+                'average_energy_input_to_current_month' => $averageEnergyForInputToCurrentMonth,
+                'data_to_current_month' => array_values($dataChartToCurrentMonth),
+                'average_energy_per_day_to_current_month' => array_values($avarageDataChartToCurrentMonth)
+            ]);
         } catch (\Exception $e) {
             return response()->json(['message' => 'Cannot connect to SIMOM database', 'error' => $e->getMessage()], 500);
         }
@@ -390,7 +852,7 @@ class DashboardController extends Controller
     }
 
     /**
-     * Get energy delivery summary
+     * Get energy delivery summary — enhanced with yesterday data
      */
     public function getEnergyDelivery()
     {
@@ -400,19 +862,83 @@ class DashboardController extends Controller
             $data = array();
             $currentYear = ProcessORF::selectRaw("SUM(Energy_Delivery) as eg")->whereRaw('Year(Date) = Year(CURRENT_DATE())')->first();
             $allData = ProcessORF::selectRaw("SUM(Energy_Delivery) as eg")->first();
+            $dataYesterday = ProcessORF::selectRaw("SUM(Energy_Delivery) as eg")->whereRaw('DATE(Date) = CURDATE() - INTERVAL 1 DAY')->first();
 
             $data['current_year'] = $currentYear ? $currentYear->eg : 0;
             $data['all_data'] = $allData ? $allData->eg : 0;
+            $data['data_yesterday'] = $dataYesterday ? $dataYesterday->eg : 0;
 
             $data['current_year'] = !is_null($data['current_year']) ? (float) $data['current_year'] : 0;
             $data['all_data'] = !is_null($data['all_data']) ? (float) $data['all_data'] : 0;
+            $data['data_yesterday'] = !is_null($data['data_yesterday']) ? (float) $data['data_yesterday'] : 0;
 
             $data['current_year'] = number_format((float) $data['current_year'] * 1000, 2, ',', '.');
             $data['all_data'] = number_format((float) $data['all_data'] * 1000, 2, ',', '.');
+            $data['data_yesterday'] = number_format((float) $data['data_yesterday'] * 1000, 2, ',', '.');
             return response()->json($data);
         } catch (\Exception $e) {
             return response()->json(['message' => 'Cannot connect to SIMOM database', 'error' => $e->getMessage()], 500);
         }
+    }
+
+    /**
+     * Send-out chart — cumulative PGN/PLN data
+     */
+    public function getSendOutChart(Request $request)
+    {
+        $yearNow = $request->year ?? date('Y');
+        $yearComparison = $request->yearComparison ?? null;
+
+        $data = MasterSheet::getCumulativeEachMontOnYear($yearNow);
+        $dataComparison = $yearComparison !== null ? MasterSheet::getCumulativeEachMontOnYear($yearComparison) : null;
+
+        $years = [];
+        $years[] = $yearNow;
+        if ($yearComparison !== null) {
+            $years[] = $yearComparison;
+        }
+
+        $types = ["PGN", "PLN"];
+
+        $dataChart = [
+            "seriesData" => [],
+            "categories" => [],
+        ];
+
+        foreach (array_keys($data) as $key) {
+            $month = DateTime::createFromFormat('!m', $key)->format('F');
+            array_push($dataChart['categories'], $month);
+        }
+
+        foreach ($years as $year) {
+            foreach ($types as $partner) {
+                $dt = array();
+                $seriesName = $partner;
+                $transposedData = ($year === $yearNow) ? $this->transpose($data) : $this->transpose($dataComparison);
+
+                $dt['name'] = ($yearComparison === null) ? $seriesName : $seriesName . " " . $year;
+                $dt['data'] = array_values($transposedData[$partner]);
+                $dt['group'] = "Tahun " . $year;
+
+                array_push($dataChart["seriesData"], $dt);
+            }
+        }
+
+        return response()->json($dataChart);
+    }
+
+    /**
+     * Helper: transpose array
+     */
+    protected function transpose($array_one)
+    {
+        $array_two = [];
+        foreach ($array_one as $key => $item) {
+            foreach ($item as $subkey => $subitem) {
+                $array_two[$subkey][$key] = $subitem;
+            }
+        }
+        return $array_two;
     }
 
     /**
@@ -422,6 +948,10 @@ class DashboardController extends Controller
     {
         $user = $this->authUser();
         $isExternal = $user->userInfo->type == 2;
+
+        $allRecords = LNGSupplyProjection::orderBy('est_arrival', 'asc')->get();
+
+        $stsCounters = [];
 
         $data = LNGSupplyProjection::with('users');
 
@@ -446,6 +976,21 @@ class DashboardController extends Controller
         }
 
         $viewData = DataTables::of($data->get())
+            ->addColumn('kode_sts', function ($data) use ($allRecords, &$stsCounters) {
+                $cargoOwner = $data->cargo_owner;
+                if (!isset($stsCounters[$cargoOwner])) {
+                    $stsCounters[$cargoOwner] = 0;
+                }
+                return $cargoOwner;
+            })
+            ->addColumn('sts_ke', function ($data) use ($allRecords) {
+                $cargoOwner = $data->cargo_owner;
+                $sameOwnerRecords = $allRecords->where('cargo_owner', $cargoOwner)->values();
+                $index = $sameOwnerRecords->search(function ($item) use ($data) {
+                    return $item->id === $data->id;
+                });
+                return $index !== false ? $index + 1 : '-';
+            })
             ->addColumn('time_left', function ($data) {
                 $endDate = date_create($data->est_departure);
                 $now = date_create(date('Y-m-d'));
@@ -503,6 +1048,12 @@ class DashboardController extends Controller
         }
 
         $viewData = datatables()->eloquent($query)
+            ->addColumn('kode_sts', function ($data) {
+                return $data->cargo_owner ?? '-';
+            })
+            ->addColumn('sts_ke', function ($data) {
+                return '-';
+            })
             ->addColumn('demurrage', function ($data) {
                 if (is_null($data->is_demurrage)) {
                     return "Belum Input";
@@ -529,6 +1080,15 @@ class DashboardController extends Controller
                     return '-';
                 }
                 return date('d M Y', strtotime($data->sts_start_time)) . ' - ' . date('d M Y', strtotime($data->sts_end_time));
+            })
+            ->addColumn('realization_laytime', function ($data) {
+                if (is_null($data->sts_start_time) || is_null($data->sts_end_time)) {
+                    return '-';
+                }
+                $start = \Carbon\Carbon::parse($data->sts_start_time);
+                $end = \Carbon\Carbon::parse($data->sts_end_time);
+                $diff = $start->diff($end);
+                return $diff->format('%d Hari %h Jam %i Menit');
             })
             ->make(true);
 

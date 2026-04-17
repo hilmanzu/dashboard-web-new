@@ -40,6 +40,7 @@ Route::middleware('auth:api')->group(function () {
 
     // Dashboard Routes
     Route::get('/dashboard', [DashboardController::class, 'index']);
+    Route::post('/dashboard/update-year', [DashboardController::class, 'updateSurveyYear']);
     Route::get('/dashboard/keluhan', [DashboardController::class, 'getKeluhanData']);
     Route::get('/dashboard/lng-supply', [DashboardController::class, 'getLngProjection']);
     Route::get('/dashboard/energy-delivery', [DashboardController::class, 'getEnergyDelivery']);
@@ -48,6 +49,7 @@ Route::middleware('auth:api')->group(function () {
     Route::get('/dashboard/energy-chart', [DashboardController::class, 'getEnergyChart']);
     Route::get('/dashboard/sts-chart', [DashboardController::class, 'getStsChart']);
     Route::get('/dashboard/bog-chart', [DashboardController::class, 'getBogChart']);
+    Route::get('/dashboard/send-out-chart', [DashboardController::class, 'getSendOutChart']);
     Route::get('/dashboard/lng-supply-report', [DashboardController::class, 'lngProjectionReport']);
     Route::get('/dashboard/laytime-report', [DashboardController::class, 'laytimeReport']);
     Route::get('/dashboard/lng-nomination-report', [DashboardController::class, 'lngNominationReport']);
