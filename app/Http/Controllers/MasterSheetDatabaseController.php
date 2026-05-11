@@ -98,15 +98,9 @@ class MasterSheetDatabaseController extends Controller
   public function performImport(Request $request)
   {
     $validator = Validator::make(
+      $request->all(),
       [
-        'file'      => $request->file,
-        'extension' => strtolower($request->file->getClientOriginalExtension()),
-        'mime'     => strtolower($request->file->getClientMimeType()),
-      ],
-      [
-        'file'          => 'required',
-        'extension'      => 'required|in:xlsx,xls',
-        'mime'          => 'required|in:application/vnd.openxmlformats-officedocument.spreadsheetml.sheet,application/vnd.ms-excel',
+        'file' => 'required|file|mimes:xlsx,xls'
       ]
     );
 

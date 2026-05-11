@@ -879,35 +879,10 @@ function get_bog_chart(Request $request)
           $dt = array();
           $maketime = mktime(0, 0, 0, $i, 1, $year);
 
-          // $total_monthly_energy_data = ProcessORF::selectRaw("COUNT(Energy_Delivery) as mean_eg")->whereRaw('MONTH(Date) = MONTH("' . date('Y-m-d', $maketime) . '") AND YEAR(Date) = YEAR("' . date('Y-m-d', $maketime) . '")')->first()->mean_eg;
-          // $min_monthly_energy_data = ProcessORF::selectRaw("MIN(Energy_Delivery) as min_eg")->whereRaw('MONTH(Date) = MONTH("' . date('Y-m-d', $maketime) . '") AND YEAR(Date) = YEAR("' . date('Y-m-d', $maketime) . '")')->first()->min_eg;
-          // $max_monthly_energy_data = ProcessORF::selectRaw("MAX(Energy_Delivery) as max_eg")->whereRaw('MONTH(Date) = MONTH("' . date('Y-m-d', $maketime) . '") AND YEAR(Date) = YEAR("' . date('Y-m-d', $maketime) . '")')->first()->max_eg;
-          // $y_data = ProcessORF::selectRaw("SUM(Energy_Delivery) as monthly_eg")->whereRaw('MONTH(Date) = MONTH("' . date('Y-m-d', $maketime) . '") AND YEAR(Date) = YEAR("' . date('Y-m-d', $maketime) . '")')->first()->monthly_eg;
-
-          $total_monthly_energy_data = DB::table('master_sheet')
-            ->join('send_out', 'master_sheet.send_out_id', '=', 'send_out.id')
-            ->selectRaw('COUNT(send_out.' . $column . ') as mean_eg')
-            ->whereRaw('MONTH(master_sheet.date) = MONTH("' . date('Y-m-d', $maketime) . '") AND YEAR(master_sheet.date) = YEAR("' . date('Y-m-d', $maketime) . '")')
-            ->first()->mean_eg;
-
-
-          $min_monthly_energy_data = DB::table('master_sheet')
-            ->join('send_out', 'master_sheet.send_out_id', '=', 'send_out.id')
-            ->selectRaw('MIN(send_out.' . $column . ') as min_eg')
-            ->whereRaw('MONTH(master_sheet.date) = MONTH("' . date('Y-m-d', $maketime) . '") AND YEAR(master_sheet.date) = YEAR("' . date('Y-m-d', $maketime) . '")')
-            ->first()->min_eg;
-
-          $max_monthly_energy_data = DB::table('master_sheet')
-            ->join('send_out', 'master_sheet.send_out_id', '=', 'send_out.id')
-            ->selectRaw('MAX(send_out.' . $column . ') as max_eg')
-            ->whereRaw('MONTH(master_sheet.date) = MONTH("' . date('Y-m-d', $maketime) . '") AND YEAR(master_sheet.date) = YEAR("' . date('Y-m-d', $maketime) . '")')
-            ->first()->max_eg;
-
-          $y_data = DB::table('master_sheet')
-            ->join('send_out', 'master_sheet.send_out_id', '=', 'send_out.id')
-            ->selectRaw('SUM(send_out.' . $column . ') as monthly_eg')
-            ->whereRaw('MONTH(master_sheet.date) = MONTH("' . date('Y-m-d', $maketime) . '") AND YEAR(master_sheet.date) = YEAR("' . date('Y-m-d', $maketime) . '")')
-            ->first()->monthly_eg;
+          $total_monthly_energy_data = ProcessORF::selectRaw("COUNT(Energy_Delivery) as mean_eg")->whereRaw('MONTH(Date) = MONTH("' . date('Y-m-d', $maketime) . '") AND YEAR(Date) = YEAR("' . date('Y-m-d', $maketime) . '")')->first()->mean_eg;
+          $min_monthly_energy_data = ProcessORF::selectRaw("MIN(Energy_Delivery) as min_eg")->whereRaw('MONTH(Date) = MONTH("' . date('Y-m-d', $maketime) . '") AND YEAR(Date) = YEAR("' . date('Y-m-d', $maketime) . '")')->first()->min_eg;
+          $max_monthly_energy_data = ProcessORF::selectRaw("MAX(Energy_Delivery) as max_eg")->whereRaw('MONTH(Date) = MONTH("' . date('Y-m-d', $maketime) . '") AND YEAR(Date) = YEAR("' . date('Y-m-d', $maketime) . '")')->first()->max_eg;
+          $y_data = ProcessORF::selectRaw("SUM(Energy_Delivery) as monthly_eg")->whereRaw('MONTH(Date) = MONTH("' . date('Y-m-d', $maketime) . '") AND YEAR(Date) = YEAR("' . date('Y-m-d', $maketime) . '")')->first()->monthly_eg;
 
           $y = !is_null($y_data) ? (float) $y_data : 0.00;
 

@@ -413,5 +413,13 @@
 
         $('#filter').modal('hide');
     });
+
+    @if(session('success'))
+        toastr.success("{{ session('success') }}", 'Berhasil!');
+    @endif
+
+    @if(session('error'))
+        toastr.error("{{ session('error') }}", 'Gagal!');
+    @endif
 </script>
 @endsection

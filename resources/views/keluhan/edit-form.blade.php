@@ -115,7 +115,6 @@
 		<script>
 				$(document).ready(function() {
 						$('#formkeluhanpelanggan').sortable();
-            addField();
 
 						$("#formkeluhanpelanggan").on('submit', function(e) {
 								e.preventDefault();

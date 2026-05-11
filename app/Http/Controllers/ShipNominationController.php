@@ -41,7 +41,7 @@ class ShipNominationController extends Controller
 
       if ($request->ajax()) {
 
-            $allRecords = ShipNomination::orderBy('scheduled_loading', 'asc')->get();
+            $allRecords = ShipNomination::orderBy('created_at', 'desc')->get();
 
             $stsCounters = [];
             $stsGlobalCounter = 1;
@@ -473,7 +473,7 @@ class ShipNominationController extends Controller
       $sMEngineer->save();
 
       $shipNomination = new ShipNomination();
-      $shipNomination->client_id = $client->id;
+      $shipNomination->client_id = Auth::user()->company_id;
       $shipNomination->ship_id = $ship->id;
       $shipNomination->ship_operator_id = $shipOperator->id;
       $shipNomination->ship_management_engineer_id = $sMEngineer->id;
@@ -483,7 +483,7 @@ class ShipNominationController extends Controller
       $shipNomination->density = $request->density;
       $shipNomination->signature_type = $request->signature_type;
       $shipNomination->signature_url = $request->signature_url;
-      $shipNomination->company_id = $request->signature_url;
+      $shipNomination->company_id = Auth::user()->company->id;
       $shipNomination->save();
 
       DB::commit();

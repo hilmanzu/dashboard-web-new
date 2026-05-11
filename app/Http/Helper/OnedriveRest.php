@@ -250,8 +250,10 @@ class OnedriveRest
 
         //do the request
         $headers = ['Authorization' => 'Bearer ' . $accessToken];
-        $response = Http::withBody($fileTemplateBinary, 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet')
-            ->withHeaders($headers)->put($endpoint)->json();
+        $response = Http::send('PUT', $endpoint, [
+            'headers' => $headers + ['Content-Type' => 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'],
+            'body' => fopen($templatePath, 'r')
+        ])->json();
 
         return $response;
     }
