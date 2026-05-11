@@ -37,6 +37,10 @@ class PermissionMiddleware
 
 
         foreach ($permissions as $permission) {
+            if ($permission === 'administration.edit' && $authGuard->user()->can('administration.index')) {
+                return $next($request);
+            }
+
             if ($authGuard->user()->can($permission)) {
                 return $next($request);
             }

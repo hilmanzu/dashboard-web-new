@@ -58,6 +58,15 @@
   <!--! Template customizer & Theme config files MUST be included after core stylesheets and helpers.js in the <head> section -->
   <!--? Config:  Mandatory theme config file contain global vars & default theme options, Set your preferred theme option in this file.  -->
   <script src="{{ asset('js/config.js')}}"></script>
+  <style>
+    body { visibility: hidden; opacity: 0; transition: opacity 0.3s ease-in; }
+    body.loaded { visibility: visible; opacity: 1; }
+  </style>
+  <script>
+    document.addEventListener("DOMContentLoaded", function() {
+        document.body.classList.add('loaded');
+    });
+  </script>
 </head>
 
 <body>

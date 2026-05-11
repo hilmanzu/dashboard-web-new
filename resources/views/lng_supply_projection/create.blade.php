@@ -113,7 +113,7 @@
                 <p>Karena waktu permintaan proyeksi pasokan anda kurang dari 1 bulan, selanjutnya Anda diharapkan untuk mengisi form ship nomination</p>
             </div>
             <div class="modal-footer">
-                <a class="btn btn-link" data-bs-dismiss="modal">Lewati</a>
+                <a class="btn btn-link" href="/lng-supply-projection">Lewati</a>
                 <form action="{{ route('shipNomination.storeSupplyProjection') }}" method="post" id="storeSupplyProjection" enctype="multipart/form-data">
                     @csrf
                     <input type="hidden" id="LNGId" class="form-control" name="LNGId" />

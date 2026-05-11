@@ -621,23 +621,33 @@
                     },
                     {
                         data: 'ghv_conversion',
-                        name: 'ghv_conversion'
+                        name: 'ghv_conversion',
+                        searchable: false,
+                        sortable: false
                     },
                     {
                         data: 'Total_NG_Consumption',
-                        name: 'Total_NG_Consumption'
+                        name: 'Total_NG_Consumption',
+                        searchable: false,
+                        sortable: false
                     },
                     {
                         data: 'total_bog',
-                        name: 'total_bog'
+                        name: 'total_bog',
+                        searchable: false,
+                        sortable: false
                     },
                     {
                         data: 'allowed_bog',
-                        name: 'allowed_bog'
+                        name: 'allowed_bog',
+                        searchable: false,
+                        sortable: false
                     },
                     {
                         data: 'bog_percentage',
-                        name: 'bog_percentage'
+                        name: 'bog_percentage',
+                        searchable: false,
+                        sortable: false
                     },
                     {
                         data: 'T1',
