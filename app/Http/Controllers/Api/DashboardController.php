@@ -590,7 +590,7 @@ class DashboardController extends Controller
 
                     array_push($inputData, $y);
                 }
-            } elseif ($company === 'total') {
+            } elseif ($company === 'all' || $company === 'total') {
                 for ($i = 1; $i <= $monthLength; $i++) {
                     $dt = array();
                     $maketime = mktime(0, 0, 0, $i, 1, $year);
