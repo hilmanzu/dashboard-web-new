@@ -19,6 +19,12 @@
         .hidden {
             display: none !important;
         }
+
+        /* Ensure placeholder text stays visible (was rendering near-white) */
+        .form-control::placeholder {
+            color: #a8aaae !important;
+            opacity: 1 !important;
+        }
     </style>
     <link href="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/css/select2.min.css" rel="stylesheet" />
     <script src="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/js/select2.min.js"></script>
@@ -138,7 +144,7 @@
                                                                     style="display: inline-block;vertical-align: top;text-align: center;"
                                                                     class="m-2" type="radio"
                                                                     name="response_question_list[{{$surveyQuestionList->id}}][value]"
-                                                                    value="{{$key+1}}" {{$key+1 == 3 ? 'checked required' : ''}}>
+                                                                    value="{{$key+1}}" required>
                                                         </div>
                                                         @endforeach
                                                     </div>

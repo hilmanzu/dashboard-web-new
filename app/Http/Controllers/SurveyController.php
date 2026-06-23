@@ -193,9 +193,9 @@ class SurveyController extends Controller
   {
     $month = date('m');
     if ($month < 7) {
-      $semester = 2;
-    } else {
       $semester = 1;
+    } else {
+      $semester = 2;
     }
 
     if ($request->has('semester')) {

@@ -459,6 +459,7 @@
                     $("#btnStepNext").prop('disabled', false)
                 } else {
                     $("#btnStepPrev").prop('disabled', false)
+                    $("#btnStepNext").prop('disabled', false)
                 }
 
                 if (currentStep > 3) {

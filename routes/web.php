@@ -327,7 +327,6 @@ Route::group(['namespace' => 'App\Http\Controllers'], function () {
           // external
           Route::get('/response2', [SurveyController::class, 'responseIndex'])->name('survey.responseIndex');
           Route::get('/response-done', [SurveyController::class, 'responseAnsweredIndex'])->name('survey.responseAnsweredIndex');
-          Route::get('/response-answer/{surveyId}', [SurveyController::class, 'responseAnswer'])->name('survey.responseAnswer');
           Route::get('/test-response-answer/{surveyId}', [SurveyController::class, 'performResponseAnswer'])->name('survey.testResponseAnswer');
           //Route::post('/response-answer/{surveyId}', [SurveyController::class, 'performResponseAnswer'])->name('survey.performResponseAnswer');
           Route::get('/response-confirmation/{id}', [SurveyController::class, 'responseConfirmation'])->name('survey.responseConfirmation');
@@ -337,7 +336,7 @@ Route::group(['namespace' => 'App\Http\Controllers'], function () {
           Route::get('/response/export-answered-list', [SurveyController::class, 'exportResponseAnsweredList'])->name('survey.exportResponseAnsweredList');
           Route::get('/response/delete-survey/{surveyResponseId}', [SurveyController::class, 'deleteSurveyResponse'])->name('survey.deleteSurveyResponse');
           //update for insert year and semester (update for internal user to add)
-          Route::get('/response-answer/{surveyId}', [SurveyController::class, 'internalresponseAnswer'])->name('survey.internalResponseAnswer');
+          Route::get('/response-answer/{surveyId}', [SurveyController::class, 'internalresponseAnswer'])->name('survey.responseAnswer');
           Route::get('/test-response-answer/{surveyId}', [SurveyController::class, 'performResponseAnswer'])->name('survey.internalTestResponseAnswer');
           Route::post('/response/{surveyId}', [SurveyController::class, 'performResponseAnswer'])->name('survey.internalPerformResponseAnswer');
           Route::get('/response', [SurveyController::class, 'unifiedSurveyIndex'])->name('survey.unifiedResponseIndex');
