@@ -415,11 +415,11 @@ class SurveyController extends Controller
       DB::commit();
     } catch (\Throwable $th) {
       DB::rollBack();
-      return response(['error' => true, 'message' => 'Gagal insert survey']);
+      return response()->json(['error' => true, 'message' => 'Gagal insert survey']);
     }
 
     // return redirect()->intended();
-    return response(['error' => false, 'message' => 'Sukses Insert']);
+    return response()->json(['error' => false, 'message' => 'Sukses Insert']);
   }
 
   public function edit(Request $request)
@@ -561,11 +561,11 @@ class SurveyController extends Controller
     } catch (\Throwable $th) {
       dd($th);
       // DB::rollBack();
-      return response(['error' => true, 'message' => 'Gagal update survey']);
+      return response()->json(['error' => true, 'message' => 'Gagal update survey']);
     }
 
     // return redirect()->intended();
-    return response(['error' => false, 'message' => 'Sukses update']);
+    return response()->json(['error' => false, 'message' => 'Sukses update']);
   }
 
   public function delete($id)
