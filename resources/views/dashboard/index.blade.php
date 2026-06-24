@@ -3204,7 +3204,7 @@
                     }]);
 
                     // Label
-                    if (company === 'total') {
+                    if (company === 'all' || company === 'total') {
                         $('#total-energy-label').html("Total " + energy_year);
                         $('#average-energy-label').html("Daily Average " + energy_year);
                         $('#average-energy-input-label').html("Utilization " + energy_year);
