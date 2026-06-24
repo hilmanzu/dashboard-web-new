@@ -107,7 +107,7 @@ class SurveyResponse extends Model
         $average = round($totalScore / $countQuestion, 2);
         $userData['average'] = $average;
         $userData['FORM'] = "<a href='/survey/generate-answered-survey/" . $response->id . "' > Download </a>";
-        $userData['delete'] = "<a class='text-danger' href='/survey/response/delete-survey/" . $response->id . "' > Delete </a>";
+        $userData['delete'] = "<a class='text-danger' href='/survey/response/delete-survey/" . $response->id . "' onclick=\"return confirm('Apakah Anda yakin ingin menghapus hasil isian survey ini?')\" > Delete </a>";
         $key = '<span style="font-weight:bold;">' . $response->user->userInfo->getExternalAttributes()->department . '</span>' . '<br> <span style="color:grey;">' . $response->user->first_name . '</span>';
         $totalBreakdown[$key] = $userData;
       }

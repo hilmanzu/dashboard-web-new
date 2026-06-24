@@ -193,9 +193,9 @@ class SurveyController extends Controller
   {
     $month = date('m');
     if ($month < 7) {
-      $semester = 2;
-    } else {
       $semester = 1;
+    } else {
+      $semester = 2;
     }
 
     if ($request->has('semester')) {
@@ -415,11 +415,11 @@ class SurveyController extends Controller
       DB::commit();
     } catch (\Throwable $th) {
       DB::rollBack();
-      return response(['error' => true, 'message' => 'Gagal insert survey']);
+      return response()->json(['error' => true, 'message' => 'Gagal insert survey']);
     }
 
     // return redirect()->intended();
-    return response(['error' => false, 'message' => 'Sukses Insert']);
+    return response()->json(['error' => false, 'message' => 'Sukses Insert']);
   }
 
   public function edit(Request $request)
@@ -559,13 +559,12 @@ class SurveyController extends Controller
 
       DB::commit();
     } catch (\Throwable $th) {
-      dd($th);
-      // DB::rollBack();
-      return response(['error' => true, 'message' => 'Gagal update survey']);
+      DB::rollBack();
+      return response()->json(['error' => true, 'message' => 'Gagal update survey']);
     }
 
     // return redirect()->intended();
-    return response(['error' => false, 'message' => 'Sukses update']);
+    return response()->json(['error' => false, 'message' => 'Sukses update']);
   }
 
   public function delete($id)
