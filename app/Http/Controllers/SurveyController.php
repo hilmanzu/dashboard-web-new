@@ -1371,19 +1371,50 @@ class SurveyController extends Controller
   public function notify()
   {
     // get all surveys
-    $surveys = Survey::all();
+    $surveys = Survey::with('surveyCustomer')->get();
+
+    $sent = 0;
+    $failed = 0;
 
     // for each survey, notify SurveyReminder event for each user assigned to that survey
     foreach ($surveys as $survey) {
-      $surveyCustomers = $survey->surveyCustomer;
-      foreach ($surveyCustomers as $surveyCustomer) {
+      foreach ($survey->surveyCustomer as $surveyCustomer) {
         $user = User::find($surveyCustomer->user_id);
-        $user->notify(new SurveyReminderNotification($survey));
+
+        // Skip missing users or users without a deliverable email address.
+        if ($user === null || empty($user->email)) {
+          $failed++;
+          continue;
+        }
+
+        try {
+          $user->notify(new SurveyReminderNotification($survey));
+          $sent++;
+        } catch (\Throwable $e) {
+          // A single delivery failure (e.g. the mail provider throttling with
+          // "550 5.4.6 Unusual sending activity detected") must not abort the
+          // whole batch or surface a raw 500 page to the operator.
+          $failed++;
+          Log::error('Failed to send survey reminder notification', [
+            'user_id' => $user->id,
+            'survey_id' => $survey->id,
+            'error' => $e->getMessage(),
+          ]);
+        }
       }
     }
 
-    // redirect to survey.index
-    return redirect()->route('survey.index');
+    if ($failed > 0) {
+      return redirect()->route('survey.index')->with([
+        'title' => 'Sebagian notifikasi gagal terkirim',
+        'error' => "Notifikasi terkirim: {$sent}, gagal: {$failed}. Penyedia email mungkin sedang membatasi pengiriman, silakan coba lagi nanti.",
+      ]);
+    }
+
+    return redirect()->route('survey.index')->with([
+      'title' => 'Berhasil',
+      'success' => "Notifikasi survey berhasil dikirim ke {$sent} penerima.",
+    ]);
   }
 
   public function unifiedSurveyIndex(Request $request)
