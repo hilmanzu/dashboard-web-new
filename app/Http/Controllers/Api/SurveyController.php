@@ -37,37 +37,55 @@ class SurveyController extends Controller
             return response()->json(['message' => 'Unauthorized'], 403);
         }
 
+        $confirmation = $surveyResponse->surveyResponseConfirmation;
+        if ($confirmation === null) {
+            return response()->json(['message' => 'Survey response has not been confirmed yet'], 404);
+        }
+
         $userName = Auth::user()->name;
         $fileName = $surveyResponse->survey_name . '-' . $userName;
-        
-        if ($surveyResponse->surveyResponseConfirmation->signature_type == SurveyResponseConfirmation::SIGNATURE_TYPE_DIGITAL) {
-            $additionalData = [
-                'notes' => $surveyResponse->surveyResponseConfirmation->notes,
-                'accessor_name' => $surveyResponse->surveyResponseConfirmation->accessor_name,
-                'accessor_duty' => $surveyResponse->surveyResponseConfirmation->accessor_duty,
-                'signature_image' => $surveyResponse->surveyResponseConfirmation->signature_image_path,
-            ];
-            
-            $pdf = PDF::loadView('exports.survey_pdf', 
-                    ['surveyResponse' => $surveyResponse, 'requestData' => $additionalData],
-                    [],
-                    [
-                        'title' => $fileName,
-                    ]
-                );
-            return $pdf->download($fileName.'.pdf');
 
-        } else {
-            $path = "storage/survey/".$surveyResponse->surveyResponseConfirmation->signature_document_path;
-            
-            // Check if file exists
-            if (!file_exists(public_path($path)) && !Storage::exists('public/survey/'.$surveyResponse->surveyResponseConfirmation->signature_document_path)) {
-                 return response()->json(['message' => 'File not found'], 404);
+        try {
+            if ($confirmation->signature_type == SurveyResponseConfirmation::SIGNATURE_TYPE_DIGITAL) {
+                $additionalData = [
+                    'notes' => $confirmation->notes,
+                    'accessor_name' => $confirmation->accessor_name,
+                    'accessor_duty' => $confirmation->accessor_duty,
+                    'signature_image' => $confirmation->signature_image_path,
+                ];
+
+                // Embed the signature as a base64 data URI so the PDF does not
+                // depend on the public/storage symlink or mPDF's relative path
+                // resolution (the previous cause of download failures).
+                $base64Image = null;
+                $imageFullPath = storage_path('app/public/survey/' . $confirmation->signature_image_path);
+                if ($confirmation->signature_image_path && file_exists($imageFullPath)) {
+                    $type = pathinfo($imageFullPath, PATHINFO_EXTENSION);
+                    $base64Image = 'data:image/' . $type . ';base64,' . base64_encode(file_get_contents($imageFullPath));
+                }
+
+                $pdf = PDF::loadView(
+                    'exports.survey_pdf',
+                    ['surveyResponse' => $surveyResponse, 'requestData' => $additionalData, 'base64Image' => $base64Image],
+                    [],
+                    ['title' => $fileName]
+                );
+                return $pdf->download($fileName . '.pdf');
             }
-            
-            $fileName = $fileName.'.pdf';
+
+            // Wet signature: stream the uploaded document from storage.
+            $file = storage_path('app/public/survey/' . $confirmation->signature_document_path);
+            if (!$confirmation->signature_document_path || !file_exists($file)) {
+                return response()->json(['message' => 'Signature document not found'], 404);
+            }
+
             $headers = array('Content-Type: application/pdf');
-            return Response::download($path, $fileName, $headers);
+            return Response::download($file, $fileName . '.pdf', $headers);
+        } catch (\Throwable $e) {
+            return response()->json([
+                'message' => 'Failed to generate survey document',
+                'error' => $e->getMessage(),
+            ], 500);
         }
     }
 

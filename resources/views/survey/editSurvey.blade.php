@@ -571,8 +571,7 @@
     </div>
 @endsection
 @section('javascript')
-    <script type="text/javascript"
-        src="https://raw.githubusercontent.com/marioizquierdo/jquery.serializeJSON/master/jquery.serializejson.js"></script>
+    <script type="text/javascript" src="{{ asset('js/serializejson.js') }}"></script>
     <script>
         var rowCustomerInfoIndex = 0;
         var currentStep = 1;
@@ -654,10 +653,12 @@
 
                 // Callback handler that will be called on success
                 request.done(function(response, textStatus, jqXHR) {
-                    if (response.error == false) {
+                    if (response && response.error === false) {
                         window.location = `/survey/edit?success=true`
                     } else {
-                        alert("error : " + response.message)
+                        // Re-enable the button so the user can correct and retry.
+                        $("#btnStepNext").prop('disabled', false)
+                        alert("error : " + ((response && response.message) ? response.message : "Gagal menyimpan survey."))
                     }
                 });
 

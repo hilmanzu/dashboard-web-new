@@ -404,7 +404,7 @@
     </div>
 @endsection
 @section('javascript')
-    <script type="text/javascript" src="https://raw.githubusercontent.com/marioizquierdo/jquery.serializeJSON/master/jquery.serializejson.js"></script>
+    <script type="text/javascript" src="{{ asset('js/serializejson.js') }}"></script>
     <script>
         var rowCustomerInfoIndex = 0;
         var currentStep = 1;
@@ -477,13 +477,20 @@
                 request = $.ajax({
                     url: "{{route('survey.performCreate')}}",
                     type: "post",
+                    dataType: "json",
                     data: postData
                 });
 
                  // Callback handler that will be called on success
                 request.done(function (response, textStatus, jqXHR){
-                    if(response.error == false) {
+                    if(response && response.error === false) {
                         window.location = `/survey/edit?success=true`
+                    } else {
+                        // Server reached but reported a problem (e.g. validation /
+                        // insert failure). Re-enable the button and tell the user
+                        // instead of silently doing nothing.
+                        $("#btnStepNext").prop('disabled', false)
+                        alert((response && response.message) ? response.message : "Gagal menyimpan survey. Silakan periksa kembali isian Anda.")
                     }
                 });
 

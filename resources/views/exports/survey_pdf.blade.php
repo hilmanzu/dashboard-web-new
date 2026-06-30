@@ -131,7 +131,13 @@
         Indonesia personnel to obtain the objectivity of this customer satisfaction survey result </span>
     <p><span>Accessor.</span></p>
 
-    @if(isset($requestData['signature_image']))
+    @if(!empty($base64Image ?? null))
+        <img
+        width="100px"
+        height="100px"
+        src="{{ $base64Image }}"
+    />
+    @elseif(isset($requestData['signature_image']))
         <img
         width="100px"
         height="100px"

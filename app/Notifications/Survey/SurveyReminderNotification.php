@@ -47,7 +47,9 @@ class SurveyReminderNotification extends Notification
    */
   public function via($notifiable)
   {
-    return ['mail', 'database'];
+    // Persist the in-app (database) notification first so it is still recorded
+    // even if the mail transport subsequently fails/throttles.
+    return ['database', 'mail'];
   }
 
   protected function getUserName(User $user)
