@@ -108,11 +108,18 @@ class SurveyResponse extends Model
         $userData['average'] = $average;
         $userData['FORM'] = "<a href='/survey/generate-answered-survey/" . $response->id . "' > Download </a>";
         $userData['delete'] = "<a class='text-danger' href='/survey/response/delete-survey/" . $response->id . "' onclick=\"return confirm('Apakah Anda yakin ingin menghapus hasil isian survey ini?')\" > Delete </a>";
-        // Escape the user-controlled department/name before embedding them in
-        // raw HTML: the detail view renders this key with {!! !!}, so an
-        // unescaped value (e.g. a test record containing "<script>alert(3)</script>")
-        // executed as stored XSS and popped an alert when viewing a year's detail. (UAT Internal #1)
-        $key = '<span style="font-weight:bold;">' . e($response->user->userInfo->getExternalAttributes()->department) . '</span>' . '<br> <span style="color:grey;">' . e($response->user->first_name) . '</span>';
+        // Build the breakdown row key safely (UAT Internal #1 — "melihat survey
+        // tahun sebelumnya, ada pop up"):
+        //  - Escape department/first_name with e(): detail.blade renders this key
+        //    with {!! !!}, so an unescaped value (e.g. a test record whose name
+        //    contains "<script>alert(3)</script>") executed as stored XSS and
+        //    popped the alert seen when viewing a year's detail.
+        //  - Null-safe access to department: getExternalAttributes() returns null
+        //    when a user's external_attributes is empty (the "department kosong"
+        //    case noted by Krona), which previously threw and broke the page.
+        $externalAttributes = $response->user->userInfo->getExternalAttributes();
+        $department = $externalAttributes?->department ?? '';
+        $key = '<span style="font-weight:bold;">' . e($department) . '</span>' . '<br> <span style="color:grey;">' . e($response->user->first_name) . '</span>';
         $totalBreakdown[$key] = $userData;
       }
       // dd($surveyResponse->toArray());
