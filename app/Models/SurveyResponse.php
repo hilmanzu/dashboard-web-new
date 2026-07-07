@@ -108,7 +108,11 @@ class SurveyResponse extends Model
         $userData['average'] = $average;
         $userData['FORM'] = "<a href='/survey/generate-answered-survey/" . $response->id . "' > Download </a>";
         $userData['delete'] = "<a class='text-danger' href='/survey/response/delete-survey/" . $response->id . "' onclick=\"return confirm('Apakah Anda yakin ingin menghapus hasil isian survey ini?')\" > Delete </a>";
-        $key = '<span style="font-weight:bold;">' . $response->user->userInfo->getExternalAttributes()->department . '</span>' . '<br> <span style="color:grey;">' . $response->user->first_name . '</span>';
+        // Escape the user-controlled department/name before embedding them in
+        // raw HTML: the detail view renders this key with {!! !!}, so an
+        // unescaped value (e.g. a test record containing "<script>alert(3)</script>")
+        // executed as stored XSS and popped an alert when viewing a year's detail. (UAT Internal #1)
+        $key = '<span style="font-weight:bold;">' . e($response->user->userInfo->getExternalAttributes()->department) . '</span>' . '<br> <span style="color:grey;">' . e($response->user->first_name) . '</span>';
         $totalBreakdown[$key] = $userData;
       }
       // dd($surveyResponse->toArray());
