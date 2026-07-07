@@ -39,15 +39,19 @@ class SatisfactoryCustomerSurveySubmitListener
       $query->whereIn('division_id', Division::getIdsFromName('Komersial'));
     })->get();
     $pengisi = User::find($event->survey->user_id);
-    $perusahaan = $pengisi->company->name;
-    $ext_attr = json_decode($pengisi->userInfo->external_attributes);
-    $dept_pengisi = $ext_attr->department;
+    // External submitters may not have a company / userInfo / external_attributes
+    // populated. Guard every hop so a missing department never aborts the survey
+    // submission (previously threw "Attempt to read property department on null").
+    $perusahaan = $pengisi?->company?->name ?? '';
+    $ext_attr = json_decode($pengisi?->userInfo?->external_attributes ?? '');
+    $dept_pengisi = $ext_attr?->department ?? '';
 
     Notification::send($users, new SatisfactoryCustomerSurveySubmittedNotification($event->survey));
 
     $email = 'komersial@pgnlng.co.id';
+    $systemName = $dept_pengisi !== '' ? $perusahaan . " departemen " . $dept_pengisi : $perusahaan;
     $payload = [
-      'system_name' => $perusahaan . " departemen " . $dept_pengisi,
+      'system_name' => $systemName,
       'module_link' => route('survey.index'),
       'send_to' => $email
     ];

@@ -17,6 +17,7 @@ use App\Events\SatisfactoryCustomerSurveySubmitEvent;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Response;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Facades\Validator;
@@ -438,10 +439,16 @@ class SurveyController extends Controller
 
             $confirmationModel->save();
 
-            // 5. Dispatch Event
-            SatisfactoryCustomerSurveySubmitEvent::dispatch($surveyResponseModel);
-
             DB::commit();
+
+            // 5. Dispatch Event AFTER commit so a notification/email failure can
+            // never roll back an already-saved survey. Isolated in its own
+            // try/catch for the same reason — the submission has succeeded.
+            try {
+                SatisfactoryCustomerSurveySubmitEvent::dispatch($surveyResponseModel);
+            } catch (\Throwable $notifyError) {
+                Log::error('Survey submit notification failed: '.$notifyError->getMessage());
+            }
 
             return response()->json([
                 'message' => 'Survey submitted successfully',
